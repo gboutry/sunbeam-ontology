@@ -258,3 +258,5 @@ For the hypervisor, substitute `hypervisor.k` and `component.hypervisor`. Both v
 - Sunbeam maintainers need to choose how repositories consume versioned definitions before adopting local specs. Keep shared interface meaning here and source bindings, verification commands and implementation choices with their owning projects.
 
 See the [Prism experiment](prism/README.md#link-behavioural-contracts) for the Cinder Volume link between the shared graph and local contracts.
+
+Use the [Sunbeam MCP prototype](experiments/mcp/README.md) to look up AEL contracts and related Prism concepts from a source file.

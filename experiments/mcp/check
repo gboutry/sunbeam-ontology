@@ -1,0 +1,69 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["mcp==1.30.0"]
+# ///
+"""Exercise the stdio boundary with and without local Cinder bindings."""
+
+import asyncio
+import os
+from pathlib import Path
+import sys
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+
+async def check(*args):
+    server = StdioServerParameters(
+        command=str(Path(__file__).with_name("serve").resolve()),
+        args=list(args),
+        env=dict(os.environ),
+    )
+    async with stdio_client(server) as streams, ClientSession(*streams) as client:
+        await client.initialize()
+        tools = await client.list_tools()
+        assert {t.name for t in tools.tools} == {"search", "context"}
+        resources = (await client.list_resources()).resources
+        for resource in resources:
+            body = (await client.read_resource(resource.uri)).contents[0].text
+            assert resource.name in body
+        assert any(r.name.startswith("cinder-volume/") for r in resources) == bool(args)
+
+        async def context(identifier):
+            result = await client.call_tool("context", {"identifier": identifier})
+            assert not result.isError
+            return result.content[0].text
+
+        scenario = await context("maintenance")
+        assert (
+            "requirement.maintenance" in scenario
+            and "flow.enter_maintenance" in scenario
+        )
+        assert "invariant.disruption_capacity" in scenario and "Boundary" in scenario
+        assert "assumption.model_identity" in await context("applicationModel")
+        assert (
+            await client.call_tool("context", {"identifier": "../README.md"})
+        ).isError
+        if args:
+            charm = "sunbeam-charms/charms/cinder-volume/src/charm.py"
+            snap = "cinder-volume/cinder_volume/templates/cinder.conf.j2"
+            hits = await client.call_tool("search", {"query": "cinder.conf.j2"})
+            assert snap in hits.content[0].text
+            result = await context(snap)
+            assert charm in result and "invariant.cache_limit" in result
+            assert (
+                "including zero" in result and "assumption.setting_fidelity" in result
+            )
+            peer = await context(charm)
+            assert "configure_snap" in peer and snap in peer
+        print(f"Read {len(resources)} resources and checked both tools")
+
+
+async def main():
+    await check()
+    if sys.argv[1:]:
+        await check("--cinder-workspace", sys.argv[1])
+
+
+asyncio.run(main())
