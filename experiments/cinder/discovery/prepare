@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Stage a single starting project. Other sources are available by name.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+base=$(cd "$here/../../../.." && pwd)
+out=$(realpath -m "$1")
+task=$2
+arm=$3
+[[ $arm == local || $arm == index || $arm == linked ]]
+mkdir "$out"
+catalog="$out.catalog"
+"$here/../prepare" "$catalog" clean
+charm=55c87f41f4a8e36b1b57f920f9d955504ea517d3
+snap=795d34df6eb0abb2322d1f3a6ea7634b31b841f0
+case $task in
+    count)
+        start=snap
+        file=cinder_volume/configuration.py
+        sed -i 's/^                    "image-volume-cache-max-count"$/                    "image-volume-cache-max-size-gb"/' "$catalog/charm/src/charm.py"
+        [[ $(grep -c '^                    "image-volume-cache-max-size-gb"$' "$catalog/charm/src/charm.py") == 2 ]] ;;
+    type)
+        start=charm
+        file=src/charm.py
+        sed -i 's/{{ cinder.default_volume_type }}/{{ cinder.default_volume_type | lower }}/' "$catalog/snap/cinder_volume/templates/cinder.conf.j2"
+        grep -q 'default_volume_type | lower' "$catalog/snap/cinder_volume/templates/cinder.conf.j2" ;;
+    *) exit 2 ;;
+esac
+"$here/../context" "$catalog" C >/dev/null
+ael --no-daemon --root "$catalog/$start" contract "$file" >"$out/CONTEXT.md"
+if [[ $arm == index ]]; then
+    if [[ $start == snap ]]; then project=cinder-volume; else project=cinder-volume-operator; fi
+    jq -er --arg key "$project/$file" '.[$key][] | "- " + .' "$here/peers.json" >>"$out/CONTEXT.md"
+elif [[ $arm == linked ]]; then
+    "$here/../retrieve" "$catalog" "$start/$file" |
+        sed -e 's|charm/src/|cinder-volume-operator/src/|g' -e 's|snap/cinder_volume/|cinder-volume/cinder_volume/|g' >>"$out/CONTEXT.md"
+fi
+mkdir "$out/docs"
+git -C "$base/cinder-volume" show "$snap":README.md >"$out/docs/cinder-volume.md"
+git -C "$base/sunbeam-charms" show "$charm":charms/cinder-volume/README.md >"$out/docs/cinder-volume-operator.md"
+for name in cinder-k8s glance-k8s openstack-hypervisor; do
+    mkdir "$catalog/$name"
+    git -C "$base/sunbeam-charms" archive "$charm:charms/$name" src charmcraft.yaml tests | tar -x -C "$catalog/$name"
+    git -C "$base/sunbeam-charms" show "$charm:charms/$name/README.md" >"$out/docs/$name.md"
+done
+hv=b1bd37401cf5d2f1484d037f1c0a67926891f04d
+mkdir "$catalog/snap-openstack-hypervisor"
+git -C "$base/snap-openstack-hypervisor" archive "$hv" openstack_hypervisor tests templates | tar -x -C "$catalog/snap-openstack-hypervisor"
+git -C "$base/snap-openstack-hypervisor" show "$hv":README.md >"$out/docs/snap-openstack-hypervisor.md"
+mv "$catalog/charm" "$catalog/cinder-volume-operator"
+mv "$catalog/snap" "$catalog/cinder-volume"
+sed -e 's/\bcharm\b/cinder-volume-operator/g' -e 's/\bsnap\b/cinder-volume/g' "$here/../check" >"$catalog/check"
+cp "$here/check" "$out/"
+cp "$here/open" "$out/"
+if [[ $start == snap ]]; then cp -r "$catalog/cinder-volume" "$out/"
+else cp -r "$catalog/cinder-volume-operator" "$out/"; fi

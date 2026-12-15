@@ -1,0 +1,9 @@
+run,task,arm,opened_peer,fix,regression,followup,active_seconds,input_tokens,cached_input_tokens,output_tokens
+jade,count,local,0,0,0,1,41.0,371691,362239,1153
+plum,type,linked,1,1,0,1,42.6,357181,351854,1263
+sand,count,linked,1,1,1,1,78.7,542423,533202,2202
+teal,type,local,1,1,1,1,43.8,309874,298786,1374
+ruby,count,linked,1,1,1,0,56.8,435972,427692,1573
+pine,type,local,1,1,0,0,39.8,237854,231720,1330
+clay,count,local,0,0,0,1,36.3,373155,359532,1066
+dune,type,linked,1,1,1,0,49.5,262757,255826,1447

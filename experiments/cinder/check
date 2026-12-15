@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+base=${OPENSTACK_ROOT:-"$HOME/Documents/canonical/projects/openstack"}
+export PYTHONDONTWRITEBYTECODE=1
+case "$1" in
+ charm)
+    repo="$base/sunbeam-charms"
+    python="$repo/.tox/py314/bin/python"
+    libs=$(cd "$repo" && "$python" repository.py pythonpath)
+    cd charm
+    export PYTHONPATH="$PWD/src:$PWD/lib:$libs" ;;
+ snap)
+    python="$base/cinder-volume/.venv/bin/python"
+    cd snap
+    export PYTHONPATH="$PWD" ;;
+ *) exit 2 ;;
+esac
+shift
+exec "$python" -m pytest -p no:cacheprovider -q --disable-warnings "$@"

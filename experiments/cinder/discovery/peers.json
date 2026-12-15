@@ -1,0 +1,9 @@
+{
+  "cinder-volume-operator/src/charm.py": [
+    "cinder-volume/cinder_volume/configuration.py#CinderConfiguration",
+    "cinder-volume/cinder_volume/templates/cinder.conf.j2"
+  ],
+  "cinder-volume/cinder_volume/configuration.py": [
+    "cinder-volume-operator/src/charm.py#CinderVolumeOperatorCharm::configure_snap"
+  ]
+}

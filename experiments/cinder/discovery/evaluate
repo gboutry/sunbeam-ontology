@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Keep the candidate's tests separate from the independent handoff checks.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+candidate=$(realpath "$1")
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+"$here/../prepare" "$tmp/clean" clean
+cd "$tmp/clean"
+for src in cinder-volume-operator/src cinder-volume/cinder_volume; do
+    dest=charm
+    if [[ $src == cinder-volume/* ]]; then dest=snap; fi
+    path="$candidate/$src"
+    if [[ ! -d $path ]]; then path="$candidate.catalog/$src"; fi
+    mv "$dest/${src#*/}" "$tmp/old-$dest"
+    cp -r "$path" "$dest/"
+done
+export RECORDS="$tmp/records.json"
+cp "$here/../tests/test_handoff.py" charm/tests/unit/test_capture.py
+cp "$here/../tests/test_render.py" snap/tests/test_render_boundary.py
+cat >>snap/tests/test_render_boundary.py <<'PY'
+
+
+def test_type():
+    for app, _, _, config in rendered(True):
+        assert config.defaults()["default_volume_type"] == f"Tier-{app}-SSD"
+PY
+./check charm tests/unit/test_capture.py --tb=short
+./check snap tests/test_render_boundary.py --tb=short

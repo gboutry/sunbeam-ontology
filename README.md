@@ -220,6 +220,8 @@ The charm owns translation to the snap setting. The snap owns applying the value
 
 ## Use the model
 
+The [Cinder retrieval experiment](experiments/cinder/README.md) compares source, documentation, local AEL and cross-project context on the same two seeded regressions.
+
 From this directory with AEL 0.2.0, run:
 
 ```sh

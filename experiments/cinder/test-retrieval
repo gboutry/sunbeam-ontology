@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+./prepare "$tmp/local" C
+./prepare "$tmp/linked" D
+grep -F 'invariant.cache_limit' "$tmp/local/CONTEXT.md"
+if grep -F '## From' "$tmp/local/CONTEXT.md"; then
+    echo 'Peer context leaked into local treatment' >&2
+    exit 1
+fi
+./retrieve "$tmp/linked" charm/src/charm.py >"$tmp/forward"
+grep -F 'snap/cinder_volume/configuration.py#CinderConfiguration' "$tmp/forward"
+grep -F 'snap/cinder_volume/templates/cinder.conf.j2' "$tmp/forward"
+./retrieve "$tmp/linked" snap/cinder_volume/templates/cinder.conf.j2 |
+    grep -F 'charm/src/charm.py#CinderVolumeOperatorCharm::configure_snap'
+mv "$tmp/linked/snap/cinder_volume/templates/cinder.conf.j2" "$tmp/moved"
+if ./retrieve "$tmp/linked" charm/src/charm.py >"$tmp/result" 2>&1; then
+    echo 'Returned a missing peer file' >&2
+    exit 1
+fi
+grep -F 'cinder.conf.j2' "$tmp/result" | tail -1
