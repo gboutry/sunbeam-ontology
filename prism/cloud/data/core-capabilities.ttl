@@ -1,0 +1,73 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+sb:cloudDeployment a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Cloud deployment" ;
+    rdfs:comment "Establish a cloud from the selected deployment settings and confirm its initial services are usable." ;
+    sb:drawsOn sb:context, sb:configuration, sb:placement, sb:networking, sb:capabilities .
+
+sb:cloudExpansion a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Cloud expansion" ;
+    rdfs:comment "Add, reassign or withdraw members and account for the usable capacity that remains." ;
+    sb:drawsOn sb:context, sb:membership, sb:placement, sb:availability .
+
+sb:infrastructureIntegration a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Infrastructure provider integration" ;
+    rdfs:comment "Use operator-supplied machines or provider allocations within the authority granted for this deployment." ;
+    sb:drawsOn sb:context, sb:trust, sb:membership, sb:placement, sb:networking .
+
+sb:highAvailability a sb:Capability, sb:CoreCapability ;
+    rdfs:label "High availability" ;
+    rdfs:comment "Place redundant roles and account for failures and outstanding disruptions before reducing capacity." ;
+    sb:drawsOn sb:placement, sb:availability .
+
+sb:nodeMaintenance a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Maintenance" ;
+    rdfs:comment "Take a member out of service and return it without losing track of its workloads or other owners' restrictions." ;
+    sb:drawsOn sb:context, sb:membership, sb:placement, sb:availability, sb:storage .
+
+sb:backupRecovery a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Backup and recovery" ;
+    rdfs:comment "Back up and restore selected managed applications and account for skipped targets and the recovery point used." ;
+    sb:drawsOn sb:context, sb:storage, sb:configuration, sb:availability .
+
+sb:refreshUpgrade a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Refresh and upgrade" ;
+    rdfs:comment "Coordinate a software transition and identify what reached the selected revision and what remains outstanding." ;
+    sb:drawsOn sb:configuration, sb:availability, sb:capabilities .
+
+sb:releaseManagement a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Release management" ;
+    rdfs:comment "Select a compatible set of software versions and channels for the deployment." ;
+    sb:drawsOn sb:configuration, sb:capabilities .
+
+sb:configurationManagement a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Configuration management" ;
+    rdfs:comment "Carry accepted operator intent across interfaces and identify differences between requested and applied settings." ;
+    sb:drawsOn sb:context, sb:configuration .
+
+sb:observability a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Observability" ;
+    rdfs:comment "Make health signals available with enough context to identify the affected deployment and workload." ;
+    sb:drawsOn sb:context, sb:availability, sb:capabilities .
+
+sb:administrativeAccess a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Administrative identity and access" ;
+    rdfs:comment "Establish and manage administrative access for the intended deployment within the operator's authority." ;
+    sb:drawsOn sb:context, sb:trust .
+
+sb:validation a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Validation" ;
+    rdfs:comment "Check a deployment against selected expectations and distinguish failed checks from checks that did not run." ;
+    sb:drawsOn sb:context, sb:configuration, sb:capabilities .
+
+sb:decommissioning a sb:Capability, sb:CoreCapability ;
+    rdfs:label "Decommissioning" ;
+    rdfs:comment "Retire a deployment, release only resources it owns and identify retained data and outstanding obligations." ;
+    sb:drawsOn sb:context, sb:trust, sb:membership, sb:storage, sb:networking .
+
+sb:join sb:illustrates sb:cloudExpansion .
+sb:remove sb:illustrates sb:cloudExpansion, sb:highAvailability .
+sb:maintenance sb:illustrates sb:nodeMaintenance, sb:highAvailability .
+sb:return sb:illustrates sb:nodeMaintenance .
+sb:cacheChange sb:illustrates sb:configurationManagement .

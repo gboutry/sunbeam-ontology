@@ -1,0 +1,6 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+sb:snapd a sb:ExternalSystem ; rdfs:label "snapd" ; sb:exposes sb:snapSettings .
+sb:snapSettings a sb:Interface ; rdfs:label "Snap settings" ;
+    sb:premise "assumption.setting_fidelity" .

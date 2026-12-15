@@ -1,0 +1,27 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+sb:juju a sb:ExternalSystem ; rdfs:label "Juju" ; sb:exposes sb:applicationModel .
+sb:applicationModel a sb:Interface ; rdfs:label "Application model interface" ;
+    sb:premise "assumption.model_identity" .
+
+sb:terraform a sb:ExternalSystem ; rdfs:label "Terraform" ;
+    sb:exposes sb:deploymentApply ; sb:consumes sb:applicationModel .
+sb:deploymentApply a sb:Interface ; rdfs:label "Deployment changes" ;
+    sb:premise "assumption.apply_scope" .
+
+sb:maas a sb:ExternalSystem ; rdfs:label "MAAS" ; sb:exposes sb:machineAllocation .
+sb:machineAllocation a sb:Interface ; rdfs:label "Machine allocation" ;
+    sb:premise "assumption.allocation_identity" .
+
+sb:kubernetes a sb:ExternalSystem ; rdfs:label "Kubernetes" ; sb:exposes sb:nodeScheduling .
+sb:nodeScheduling a sb:Interface ; rdfs:label "Node scheduling" ;
+    sb:premise "assumption.node_observation" .
+
+sb:openStack a sb:ExternalSystem ; rdfs:label "OpenStack APIs" ; sb:exposes sb:computePlacement .
+sb:computePlacement a sb:Interface ; rdfs:label "Compute host placement" ;
+    sb:premise "assumption.compute_host_identity" .
+
+sb:sunbeam sb:consumes sb:applicationModel, sb:deploymentApply, sb:machineAllocation,
+    sb:nodeScheduling, sb:computePlacement .
+sb:cinderVolumeCharm sb:consumes sb:snapSettings .

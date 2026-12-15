@@ -1,0 +1,81 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+sb:Capability a owl:Class ; rdfs:label "Capability" ;
+    rdfs:comment "An outcome Sunbeam delivers by managing a cloud or integrating a service." .
+sb:Service a owl:Class ; rdfs:label "Service" ;
+    rdfs:comment "A function supplied by software that Sunbeam integrates. Its provider defines its API behaviour." .
+sb:Operator a owl:Class ; rdfs:label "Operator" ;
+    rdfs:comment "Software that reconciles requested settings and dependencies for a workload." .
+
+sb:providedBy a owl:ObjectProperty ;
+    rdfs:domain sb:Capability ; rdfs:range sb:Service .
+sb:realisedBy a owl:ObjectProperty ;
+    rdfs:domain sb:Service ; rdfs:range sb:Workload .
+sb:configuresThrough a owl:ObjectProperty ;
+    rdfs:domain sb:Operator ; rdfs:range sb:Interface .
+
+sb:ConfigurationShape a sh:NodeShape ;
+    sh:targetObjectsOf sb:configuresThrough ;
+    sh:class sb:Interface ;
+    sh:property [
+        sh:path [ sh:inversePath sb:exposes ] ; sh:minCount 1 ;
+        sh:message "The configuration interface used by the operator needs a provider."
+    ] .
+
+sb:CapabilityShape a sh:NodeShape ;
+    sh:targetClass sb:Capability ;
+    sh:or (
+        [ sh:class sb:CoreCapability ]
+        [ sh:class sb:ServiceIntegration ]
+    ) ;
+    sh:message "Identify a core capability or name the service providing the integration." .
+
+sb:ServiceIntegration a owl:Class ; rdfs:subClassOf sb:Capability ;
+    rdfs:label "Service integration" ;
+    rdfs:comment "An outcome provided through an integrated service." .
+sb:IntegrationShape a sh:NodeShape ;
+    sh:targetClass sb:ServiceIntegration ; sh:targetSubjectsOf sb:providedBy ;
+    sh:class sb:Capability, sb:ServiceIntegration ;
+    sh:property [ sh:path sb:providedBy ; sh:minCount 1 ; sh:class sb:Service ] .
+
+sb:ServiceShape a sh:NodeShape ;
+    sh:targetClass sb:Service ;
+    sh:property [
+        sh:path sb:realisedBy ; sh:class sb:Workload ;
+        sh:message "Service realisations must reference declared workloads."
+    ] .
+
+sb:dependsOn a owl:ObjectProperty ; rdfs:range sb:Capability ;
+    rdfs:comment "A required integration for the capability or selected option." .
+sb:optionFor a owl:ObjectProperty ; rdfs:range sb:Capability ;
+    rdfs:comment "A use of this capability with additional integration requirements." .
+sb:DependencyTarget a sh:NodeShape ; sh:targetObjectsOf sb:dependsOn, sb:optionFor ;
+    sh:class sb:Capability .
+sb:OptionShape a sh:NodeShape ; sh:targetSubjectsOf sb:optionFor ;
+    sh:property [ sh:path sb:optionFor ; sh:maxCount 1 ],
+                [ sh:path sb:dependsOn ; sh:minCount 1 ] .
+
+sb:CoreCapability a owl:Class ; rdfs:subClassOf sb:Capability ;
+    rdfs:label "Core capability" ;
+    rdfs:comment "An operator outcome for which Sunbeam owns the cloud management decisions." .
+sb:drawsOn a owl:ObjectProperty ; rdfs:domain sb:CoreCapability ; rdfs:range sb:Domain ;
+    rdfs:comment "A domain contributing decisions to this outcome." .
+sb:illustrates a owl:ObjectProperty ; rdfs:domain sb:Scenario ; rdfs:range sb:CoreCapability ;
+    rdfs:comment "A worked example of part of the capability." .
+
+sb:CoreCapabilityShape a sh:NodeShape ;
+    sh:targetClass sb:CoreCapability ; sh:targetSubjectsOf sb:drawsOn ;
+    sh:targetObjectsOf sb:illustrates ;
+    sh:class sb:Capability, sb:CoreCapability ;
+    sh:property [
+        sh:path sb:drawsOn ; sh:minCount 1 ; sh:class sb:Domain ;
+        sh:message "Identify the decision domains for this core capability."
+    ], [
+        sh:path sb:providedBy ; sh:maxCount 0 ;
+        sh:message "Keep service providers on service integrations."
+    ], [
+        sh:path rdfs:comment ; sh:minCount 1 ; sh:pattern "\\S"
+    ] .

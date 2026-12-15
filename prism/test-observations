@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Synthetic records exist only in this disposable payload project.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+view=$(mktemp -d)
+trap 'rm -rf "$view"' EXIT
+mkdir "$view/.ael" "$view/prism"
+cp -r .ael/{kcl.mod,ext,payload.k,volume.k} "$view/.ael/"
+cp -r prism/{payload,check-contracts,contracts.jq} "$view/prism/"
+cd "$view/prism/payload"
+
+mkdir -p observations/data
+record=observations/data/check.ttl
+cat >"$record" <<'TTL'
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sb:sample a sb:WorkloadObservation ;
+    sb:observes sb:volumeWorker ;
+    sb:criterion "invariant.volume_ready" ;
+    sb:target "example-cloud/host-1/backend-A" ;
+    sb:observedAt "2026-01-01T10:00:00Z"^^xsd:dateTime ;
+    sb:source "synthetic backend probe 42" ;
+    sb:finding "Backend connection timed out." .
+TTL
+
+prism add ./observations --yes
+../check-contracts
+
+cp "$record" "$view/original"
+expect_rejection() {
+    prism update observations --yes
+    if ../check-contracts >"$view/result" 2>&1; then
+        echo "Unexpected acceptance of $1" >&2
+        exit 1
+    fi
+    grep -F "$1" "$view/result" || { cat "$view/result"; exit 1; }
+}
+
+sed '/sb:observedAt/d' "$view/original" >"$record"
+expect_rejection 'sb:observedAt'
+
+sed 's/invariant.volume_ready/assumption.backend_response/' "$view/original" >"$record"
+expect_rejection 'Unknown readiness criterion: assumption.backend_response'
+
+sed 's/sb:volumeWorker/sb:otherWorker/' "$view/original" >"$record"
+echo 'sb:otherWorker a sb:Workload .' >>"$record"
+expect_rejection 'Observation outside readiness scope:'

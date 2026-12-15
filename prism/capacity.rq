@@ -1,0 +1,17 @@
+PREFIX sb: <https://example.org/sunbeam#>
+SELECT ?review ?minimum ?proposal ?unit ?member ?domain
+       (EXISTS { ?review sb:verifiedUnit ?unit } AS ?verified)
+       (EXISTS { ?review sb:lostMember ?member } AS ?lost)
+       (EXISTS { ?review sb:committedMember ?member } AS ?committed)
+WHERE {
+  ?review a sb:CapacityReview ; sb:protects ?app ; sb:minimumSurvivors ?minimum ;
+          sb:proposedMember ?proposal .
+  OPTIONAL {
+    ?unit sb:unitOf ?app .
+    OPTIONAL {
+      ?unit sb:placedOn ?member .
+      OPTIONAL { ?member sb:admits/sb:exposedTo ?domain }
+    }
+  }
+}
+ORDER BY ?review ?unit ?domain

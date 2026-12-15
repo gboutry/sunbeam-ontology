@@ -1,0 +1,8 @@
+PREFIX sb: <https://example.org/sunbeam#>
+SELECT DISTINCT ?capability ?option ?required WHERE {
+  ?option sb:optionFor ?capability .
+  { ?option sb:dependsOn+ ?required }
+  UNION
+  { ?capability sb:dependsOn+ ?required }
+}
+ORDER BY ?option ?required

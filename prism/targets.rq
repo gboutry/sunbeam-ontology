@@ -1,0 +1,11 @@
+PREFIX sb: <https://example.org/sunbeam#>
+SELECT DISTINCT ?connection ?cloud ?region ?deployment ?name ?member ?machine WHERE {
+  ?connection sb:selectsCloud ?cloud .
+  OPTIONAL { ?connection sb:selectsRegion ?selected }
+  ?deployment sb:inRegion ?region .
+  ?region sb:inCloud ?cloud .
+  ?member sb:inDeployment ?deployment ; sb:admits ?machine .
+  ?machine sb:hostname ?name .
+  FILTER (!BOUND(?selected) || ?selected = ?region)
+}
+ORDER BY ?connection ?name ?region

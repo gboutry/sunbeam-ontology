@@ -1,0 +1,8 @@
+PREFIX sb: <https://example.org/sunbeam#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?provider ?interface ?consumer ?assumption WHERE {
+  ?system a sb:ExternalSystem ; rdfs:label ?provider ; sb:exposes ?contract .
+  ?contract rdfs:label ?interface ; sb:premise ?assumption .
+  ?client sb:consumes ?contract ; rdfs:label ?consumer .
+}
+ORDER BY ?provider ?consumer

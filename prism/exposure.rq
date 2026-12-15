@@ -1,0 +1,8 @@
+PREFIX sb: <https://example.org/sunbeam#>
+SELECT DISTINCT ?resource ?worker ?service ?integration ?option WHERE {
+  ?worker sb:requires ?resource .
+  ?service sb:realisedBy ?worker .
+  ?integration sb:providedBy ?service .
+  OPTIONAL { ?option sb:optionFor ?base ; (sb:optionFor?/sb:dependsOn*) ?integration }
+}
+ORDER BY ?resource ?option

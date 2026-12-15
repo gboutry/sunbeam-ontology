@@ -1,0 +1,89 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sb:Cloud a owl:Class ; rdfs:label "Cloud" ;
+    rdfs:comment "Administrative boundary for managed resources. Several deployment connections can reach one cloud." .
+sb:Connection a owl:Class ; rdfs:label "Deployment connection" ;
+    rdfs:comment "A named operator connection. A resolved connection selects a cloud and may select a region." .
+sb:Deployment a owl:Class ; rdfs:label "Sunbeam deployment" ;
+    rdfs:comment "An installation managed as a unit. A secondary region has its own deployment and consumes shared services from the primary." .
+sb:JujuController a owl:Class ; rdfs:label "Juju controller" ;
+    rdfs:comment "A management endpoint for Juju models. A Sunbeam region controller supplies shared cloud services and has a different responsibility." .
+sb:AvailabilityZone a owl:Class ; rdfs:label "Availability zone" ;
+    rdfs:comment "A user-visible logical partition within a region. A zone label alone cannot establish physical failure independence." .
+sb:Region a owl:Class ; rdfs:label "Region" ;
+    rdfs:comment "A scope for service endpoints and resources within one cloud. Multiple regions may occupy the same physical site." .
+sb:Machine a owl:Class ; rdfs:label "Machine" ;
+    rdfs:comment "One incarnation of a host. A replacement has a new identity even if it reuses a name or address." .
+sb:Membership a owl:Class ; rdfs:label "Membership" ;
+    rdfs:comment "One admission of a machine to a Sunbeam deployment. A fresh admission has its own identity." .
+sb:Role a owl:Class ; rdfs:label "Role" ;
+    rdfs:comment "A responsibility assigned to a member. Assignment alone establishes neither placement nor readiness." .
+sb:ApplicationModel a owl:Class ; rdfs:label "Application model" ;
+    rdfs:comment "The Juju model that scopes application names and Juju machine numbers." .
+sb:Application a owl:Class ; rdfs:label "Application" ;
+    rdfs:comment "A deployed application in one model, distinct from the service it helps deliver." .
+sb:Unit a owl:Class ; rdfs:label "Unit" ;
+    rdfs:comment "One instance of an application. A unit can exist before placement is known." .
+
+sb:selectsCloud a owl:ObjectProperty ; rdfs:domain sb:Connection ; rdfs:range sb:Cloud .
+sb:selectsRegion a owl:ObjectProperty ; rdfs:domain sb:Connection ; rdfs:range sb:Region .
+sb:inCloud a owl:ObjectProperty ; rdfs:domain sb:Region ; rdfs:range sb:Cloud .
+sb:inRegion a owl:ObjectProperty ; rdfs:range sb:Region .
+sb:admits a owl:ObjectProperty ; rdfs:domain sb:Membership ; rdfs:range sb:Machine .
+sb:assignedRole a owl:ObjectProperty ; rdfs:domain sb:Membership ; rdfs:range sb:Role .
+sb:hostname a owl:DatatypeProperty ; rdfs:domain sb:Machine ; rdfs:range xsd:string .
+sb:inModel a owl:ObjectProperty ; rdfs:range sb:ApplicationModel .
+sb:unitOf a owl:ObjectProperty ; rdfs:domain sb:Unit ; rdfs:range sb:Application .
+sb:placedOn a owl:ObjectProperty ; rdfs:domain sb:Unit ; rdfs:range sb:Membership .
+sb:runs a owl:ObjectProperty ; rdfs:domain sb:Unit ; rdfs:range sb:Workload .
+
+sb:inDeployment a owl:ObjectProperty ; rdfs:range sb:Deployment .
+sb:usesController a owl:ObjectProperty ; rdfs:range sb:JujuController .
+sb:usesSharedServicesFrom a owl:ObjectProperty ; rdfs:range sb:Deployment ;
+    rdfs:comment "The secondary consumes Keystone and Horizon from the primary deployment." .
+sb:modelName a owl:DatatypeProperty ; rdfs:range xsd:string .
+
+sb:RegionalShape a sh:NodeShape ; sh:targetClass sb:Deployment, sb:AvailabilityZone ;
+    sh:property [ sh:path sb:inRegion ; sh:class sb:Region ; sh:minCount 1 ; sh:maxCount 1 ] .
+sb:DeploymentShape a sh:NodeShape ; sh:targetClass sb:Deployment ;
+    sh:property [ sh:path sb:usesController ; sh:class sb:JujuController ; sh:minCount 1 ; sh:maxCount 1 ],
+                [ sh:path sb:usesSharedServicesFrom ; sh:class sb:Deployment ; sh:maxCount 1 ] .
+sb:ConnectionShape a sh:NodeShape ; sh:targetClass sb:Connection ;
+    sh:property [ sh:path sb:selectsCloud ; sh:class sb:Cloud ; sh:minCount 1 ; sh:maxCount 1 ],
+                [ sh:path sb:selectsRegion ; sh:class sb:Region ; sh:maxCount 1 ] .
+sb:RegionShape a sh:NodeShape ; sh:targetClass sb:Region ;
+    sh:property [ sh:path sb:inCloud ; sh:class sb:Cloud ; sh:minCount 1 ; sh:maxCount 1 ] .
+sb:MembershipShape a sh:NodeShape ; sh:targetClass sb:Membership ;
+    sh:property [ sh:path sb:inDeployment ; sh:class sb:Deployment ; sh:minCount 1 ; sh:maxCount 1 ],
+                [ sh:path sb:admits ; sh:class sb:Machine ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A membership identifies one machine incarnation." ],
+                [ sh:path sb:assignedRole ; sh:class sb:Role ] .
+sb:ModelShape a sh:NodeShape ; sh:targetClass sb:ApplicationModel ;
+    sh:property [ sh:path sb:modelName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:managedBy ; sh:class sb:JujuController ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sb:inDeployment ; sh:class sb:Deployment ; sh:minCount 1 ; sh:maxCount 1 ] .
+sb:ApplicationShape a sh:NodeShape ; sh:targetClass sb:Application ;
+    sh:property [ sh:path sb:inModel ; sh:class sb:ApplicationModel ; sh:minCount 1 ; sh:maxCount 1 ] .
+sb:UnitShape a sh:NodeShape ; sh:targetClass sb:Unit ;
+    sh:property [ sh:path sb:unitOf ; sh:class sb:Application ; sh:minCount 1 ; sh:maxCount 1 ],
+                [ sh:path sb:placedOn ; sh:class sb:Membership ; sh:maxCount 1 ],
+                [ sh:path sb:runs ; sh:class sb:Workload ] .
+
+sb:MachineReference a owl:Class ; rdfs:label "Juju machine reference" ;
+    rdfs:comment "A current association between a model-local machine number and a Sunbeam membership." .
+sb:machineNumber a owl:DatatypeProperty ; rdfs:domain sb:MachineReference ; rdfs:range xsd:string .
+sb:refersTo a owl:ObjectProperty ; rdfs:domain sb:MachineReference ; rdfs:range sb:Membership .
+sb:managedBy a owl:ObjectProperty ; rdfs:domain sb:ApplicationModel ; rdfs:range sb:JujuController .
+sb:MachineReferenceShape a sh:NodeShape ; sh:targetClass sb:MachineReference ;
+    sh:property [ sh:path sb:inModel ; sh:class sb:ApplicationModel ; sh:minCount 1 ; sh:maxCount 1 ],
+                [ sh:path sb:machineNumber ; sh:datatype xsd:string ; sh:pattern "\\S" ; sh:minCount 1 ; sh:maxCount 1 ],
+                [ sh:path sb:refersTo ; sh:class sb:Membership ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+sb:RegionControllerShape a sh:NodeShape ; sh:targetClass sb:Membership ;
+    sh:or ( [ sh:not [ sh:property [ sh:path sb:assignedRole ; sh:hasValue sb:regionControllerRole ] ] ]
+            [ sh:property [ sh:path sb:assignedRole ; sh:maxCount 1 ] ] ) ;
+    sh:message "The region controller role is exclusive." .

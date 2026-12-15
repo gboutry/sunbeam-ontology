@@ -1,0 +1,30 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+sb:context a sb:Domain ; rdfs:label "Context" ;
+    rdfs:comment "Identify the cloud and region targeted by a request, including a retry." ;
+    sb:outsideScope "The identity provider authenticates the connection." .
+sb:membership a sb:Domain ; rdfs:label "Membership" ;
+    rdfs:comment "Identify the current member and roles associated with a machine in that cloud." ;
+    sb:outsideScope "The infrastructure provider assigns machine identities." .
+sb:placement a sb:Domain ; rdfs:label "Placement" ;
+    rdfs:comment "Select eligible targets and track exclusions requested by Sunbeam." ;
+    sb:outsideScope "Nova and Kubernetes schedule individual workloads." .
+sb:availability a sb:Domain ; rdfs:label "Availability" ;
+    rdfs:comment "Decide whether a proposed disruption fits the remaining service capacity, including concurrent changes." ;
+    sb:outsideScope "Service providers implement quorum and replication." .
+sb:configuration a sb:Domain ; rdfs:label "Configuration" ;
+    rdfs:comment "Distinguish requested, accepted and applied settings and preserve intent across interfaces." ;
+    sb:outsideScope "Upstream services interpret the settings they receive." .
+sb:capabilities a sb:Domain ; rdfs:label "Capabilities" ;
+    rdfs:comment "Decide whether the requested integration is delivered from evidence about the deployment." ;
+    sb:outsideScope "OpenStack services define API behaviour and resource lifecycles." .
+sb:storage a sb:Domain ; rdfs:label "Storage" ;
+    rdfs:comment "Select and connect the requested backend and account for storage prerequisites before changes." ;
+    sb:outsideScope "Cinder and the backend govern volume operations, replication and durability." .
+sb:networking a sb:Domain ; rdfs:label "Networking" ;
+    rdfs:comment "Map requested network roles to available networks and check the connectivity needed for deployment." ;
+    sb:outsideScope "Neutron, the dataplane and the physical network implement forwarding and isolation." .
+sb:trust a sb:Domain ; rdfs:label "Trust" ;
+    rdfs:comment "Determine which authority a deployment operation requires and limit its use to the intended scope." ;
+    sb:outsideScope "External identity services authenticate principals and enforce their own policies." .

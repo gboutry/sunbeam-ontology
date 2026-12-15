@@ -1,0 +1,65 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+sb:Payload a owl:Class ; rdfs:label "Payload" ;
+    rdfs:comment "Deployable software that supplies one or more workloads, such as a snap or container image." .
+sb:Workload a owl:Class ; rdfs:label "Workload" ;
+    rdfs:comment "A role performed by running software. One role can have many deployed instances." .
+sb:Interface a owl:Class ; rdfs:label "Interface" ;
+    rdfs:comment "A contract defining what passes between a provider and its consumers." .
+sb:Resource a owl:Class ; rdfs:label "Resource" ;
+    rdfs:comment "A facility required for execution, such as host resources or storage capacity." .
+sb:ExternalSystem a owl:Class ; rdfs:label "External system" ;
+    rdfs:comment "A system outside the modelled component boundary that supplies required behaviour." .
+
+sb:packages a owl:ObjectProperty ;
+    rdfs:domain sb:Payload ; rdfs:range sb:Workload .
+sb:exposes a owl:ObjectProperty ;
+    rdfs:comment "Makes an interface available to consumers." ;
+    rdfs:range sb:Interface .
+sb:accepts a owl:ObjectProperty ;
+    rdfs:comment "Identifies the configuration interface a particular workload understands." ;
+    rdfs:domain sb:Workload ; rdfs:range sb:Interface .
+sb:requires a owl:ObjectProperty ;
+    rdfs:comment "The subject depends on a resource or system. This says nothing about its current availability." .
+
+sb:PayloadShape a sh:NodeShape ;
+    sh:targetClass sb:Payload ;
+    sh:property [
+        sh:path sb:packages ; sh:minCount 1 ; sh:class sb:Workload ;
+        sh:message "Identify at least one workload packaged by the payload."
+    ] .
+
+sb:InterfaceShape a sh:NodeShape ;
+    sh:targetObjectsOf sb:exposes, sb:accepts ;
+    sh:class sb:Interface ;
+    sh:message "Declare each exposed or accepted interface." .
+
+sb:DependencyShape a sh:NodeShape ;
+    sh:targetObjectsOf sb:requires ;
+    sh:or ( [ sh:class sb:Resource ] [ sh:class sb:ExternalSystem ] [ sh:class sb:Workload ] ) ;
+    sh:message "Identify the resource, external system or workload supplying this dependency." .
+
+sb:consumes a owl:ObjectProperty ; rdfs:range sb:Interface ;
+    rdfs:comment "Uses an external interface when its provider applies to the deployment." .
+sb:premise a owl:DatatypeProperty ; rdfs:domain sb:Interface ;
+    rdfs:comment "The local AEL assumption needed to rely on this provider's result." .
+
+sb:ExternalSystemShape a sh:NodeShape ; sh:targetClass sb:ExternalSystem ;
+    sh:property [ sh:path sb:exposes ; sh:minCount 1 ; sh:class sb:Interface ] .
+sb:ProviderInterfaceShape a sh:NodeShape ;
+    sh:targetObjectsOf sb:consumes ; sh:targetSubjectsOf sb:premise ;
+    sh:class sb:Interface ;
+    sh:property [
+        sh:path [ sh:inversePath sb:exposes ] ; sh:class sb:ExternalSystem ; sh:minCount 1 ;
+        sh:message "Name the external system exposing this interface."
+    ], [
+        sh:path sb:premise ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Identify the AEL premise for this provider interface."
+    ] .
+
+sb:observedAt a owl:DatatypeProperty ; rdfs:range <http://www.w3.org/2001/XMLSchema#dateTime> .
+sb:source a owl:DatatypeProperty ; rdfs:range <http://www.w3.org/2001/XMLSchema#string> ;
+    rdfs:comment "Origin of the observation, such as a check run or service report." .

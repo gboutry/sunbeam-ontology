@@ -1,0 +1,33 @@
+{
+  "lockfileVersion": 1,
+  "packages": {
+    "cinder-volume": {
+      "version": "0.1.0",
+      "source": {
+        "kind": "path",
+        "path": "payload/cinder-volume"
+      },
+      "contentHash": "sha256-306d7d0c6a6560925ad3eae952651d131e63dc342cb5e0659f4012eb3b529a6d",
+      "dependencies": {}
+    },
+    "cloud": {
+      "version": "0.1.0",
+      "source": {
+        "kind": "path",
+        "path": "cloud"
+      },
+      "contentHash": "sha256-5a60c17f9d2ceb1921f51ade0fb12990b93faa576085f1396703a0cf9c1e1fc7",
+      "dependencies": {}
+    },
+    "core": {
+      "version": "0.1.0",
+      "source": {
+        "kind": "path",
+        "path": "payload/core"
+      },
+      "contentHash": "sha256-678609e77310be68441089186583240cf1ada15a004c76591e4b1f67dac4dbe8",
+      "dependencies": {}
+    }
+  },
+  "configPacks": {}
+}

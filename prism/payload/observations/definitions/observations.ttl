@@ -1,0 +1,33 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sb:WorkloadObservation a owl:Class ; rdfs:label "Workload observation" ;
+    rdfs:comment "A result recorded for one workload instance at a point in time. A failed check is also an observation." .
+sb:observes a owl:ObjectProperty ; rdfs:range sb:Workload .
+sb:target a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:comment "Deployment and instance identity, including the relevant configuration or backend." .
+sb:criterion a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:comment "Local AEL readiness invariant whose evidence requirements this result addresses." .
+sb:finding a owl:DatatypeProperty ; rdfs:range xsd:string .
+
+sb:WorkloadObservationShape a sh:NodeShape ;
+    sh:targetClass sb:WorkloadObservation ;
+    sh:targetSubjectsOf sb:observes, sb:criterion ;
+    sh:class sb:WorkloadObservation ;
+    sh:property [
+        sh:path sb:observes ; sh:class sb:Workload ; sh:minCount 1 ; sh:maxCount 1
+    ], [
+        sh:path sb:criterion ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1
+    ], [
+        sh:path sb:target ; sh:datatype xsd:string ; sh:pattern "\\S" ; sh:minCount 1 ; sh:maxCount 1
+    ], [
+        sh:path sb:observedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    ], [
+        sh:path sb:source ; sh:datatype xsd:string ; sh:pattern "\\S" ; sh:minCount 1 ; sh:maxCount 1
+    ], [
+        sh:path sb:finding ; sh:datatype xsd:string ; sh:pattern "\\S" ; sh:minCount 1 ; sh:maxCount 1
+    ] .

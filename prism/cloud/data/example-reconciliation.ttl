@@ -1,0 +1,43 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Synthetic snapshots. Each window is an input to the example, not product policy.
+sb:cacheRevision a sb:IntentRevision ; rdfs:label "Accepted cache settings" ;
+    sb:resource sb:volumeUnit ; sb:expects sb:zeroLimit, sb:cacheEnabled .
+sb:zeroLimit a sb:Expectation ; rdfs:label "Cache limit in GB" ; sb:desiredValue 0 .
+sb:cacheEnabled a sb:Expectation ; rdfs:label "Cache enabled" ; sb:desiredValue true .
+sb:cacheProposal a sb:IntentRevision ; rdfs:label "Proposed cache settings" ;
+    sb:resource sb:volumeUnit ; sb:expects sb:hundredLimit, sb:cacheEnabled .
+sb:hundredLimit a sb:Expectation ; rdfs:label "Proposed limit in GB" ; sb:desiredValue 100 .
+
+sb:cacheDrift a sb:Assessment ; rdfs:label "Cache before reconciliation" ;
+    sb:assesses sb:cacheChange ; sb:acceptedRevision sb:cacheRevision ; sb:proposedRevision sb:cacheProposal ;
+    sb:since "2026-01-01T10:00:00Z"^^xsd:dateTime ; sb:asOf "2026-01-01T10:02:00Z"^^xsd:dateTime .
+sb:cacheApplied a sb:Assessment ; rdfs:label "Cache after reconciliation" ;
+    sb:assesses sb:cacheChange ; sb:acceptedRevision sb:cacheRevision ;
+    sb:since "2026-01-01T10:03:00Z"^^xsd:dateTime ; sb:asOf "2026-01-01T10:05:00Z"^^xsd:dateTime .
+
+sb:oldLimit a sb:StateSample ; rdfs:label "Initial effective limit" ;
+    sb:resource sb:volumeUnit ; sb:forRevision sb:cacheRevision ; sb:checks sb:zeroLimit ;
+    sb:source "Example worker configuration" ; sb:observedAt "2026-01-01T10:01:00Z"^^xsd:dateTime ; sb:observedValue 100 .
+sb:oldFlag a sb:StateSample ; rdfs:label "Initial enable flag" ;
+    sb:resource sb:volumeUnit ; sb:forRevision sb:cacheRevision ; sb:checks sb:cacheEnabled ;
+    sb:source "Example worker configuration" ; sb:observedAt "2026-01-01T10:01:00Z"^^xsd:dateTime ; sb:observedValue true .
+sb:newLimit a sb:StateSample ; rdfs:label "Updated effective limit" ;
+    sb:resource sb:volumeUnit ; sb:forRevision sb:cacheRevision ; sb:checks sb:zeroLimit ;
+    sb:source "Example worker configuration" ; sb:observedAt "2026-01-01T10:04:00Z"^^xsd:dateTime ; sb:observedValue 0 .
+sb:newFlag a sb:StateSample ; rdfs:label "Updated enable flag" ;
+    sb:resource sb:volumeUnit ; sb:forRevision sb:cacheRevision ; sb:checks sb:cacheEnabled ;
+    sb:source "Example worker configuration" ; sb:observedAt "2026-01-01T10:04:00Z"^^xsd:dateTime ; sb:observedValue true .
+
+sb:visitRevision a sb:IntentRevision ; rdfs:label "Maintenance entry requested" ;
+    sb:resource sb:regionOneMember ; sb:expects sb:excluded, sb:workSettled .
+sb:excluded a sb:Expectation ; rdfs:label "New placement excluded" ; sb:desiredValue true .
+sb:workSettled a sb:Expectation ; rdfs:label "Existing work accounted for" ; sb:desiredValue true .
+sb:interruptedVisit a sb:Assessment ; rdfs:label "Interrupted maintenance" ;
+    sb:assesses sb:maintenance ; sb:acceptedRevision sb:visitRevision ;
+    sb:since "2026-01-01T11:00:00Z"^^xsd:dateTime ; sb:asOf "2026-01-01T11:02:00Z"^^xsd:dateTime .
+sb:exclusionReport a sb:StateSample ; rdfs:label "Placement exclusion confirmed" ;
+    sb:resource sb:regionOneMember ; sb:forRevision sb:visitRevision ; sb:checks sb:excluded ;
+    sb:source "Example placement report" ; sb:observedAt "2026-01-01T11:01:00Z"^^xsd:dateTime ; sb:observedValue true .

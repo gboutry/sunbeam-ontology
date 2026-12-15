@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Exercise the payload in isolation and leave both project locks untouched.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source_root=$PWD
+view=$(mktemp -d)
+trap 'rm -rf "$view"' EXIT
+mkdir "$view/.ael" "$view/prism"
+cp -r .ael/{kcl.mod,ext,payload.k,volume.k} "$view/.ael/"
+cp -r prism/{payload,check-contracts,contracts.jq} "$view/prism/"
+cd "$view/prism/payload"
+
+../check-contracts > "$view/result"
+grep -F 'invariant.cache_limit' "$view/result"
+
+# Both tools should still pass their own checks with a dangling external IRI.
+sed -i 's/#volumeConfiguration"/#missingConfiguration"/' ../../.ael/volume.k
+if ../check-contracts > "$view/result" 2>&1; then
+    echo "Accepted a missing configuration interface" >&2
+    exit 1
+fi
+grep -F 'Missing link:' "$view/result" | grep -F '#missingConfiguration'
+
+# A second worker in the same snap accepts a different configuration.
+cp "$source_root/.ael/volume.k" ../../.ael/
+cat >>cinder-volume/data/volume.ttl <<'TTL'
+
+sb:cinderVolumeSnap sb:packages sb:otherWorker ; sb:exposes sb:otherConfiguration .
+sb:otherWorker a sb:Workload ; sb:accepts sb:otherConfiguration .
+sb:otherConfiguration a sb:Interface .
+TTL
+prism update cinder-volume --yes
+sed -i 's/#volumeConfiguration"/#otherConfiguration"/' ../../.ael/volume.k
+if ../check-contracts > "$view/result" 2>&1; then
+    echo "Accepted another worker's configuration" >&2
+    exit 1
+fi
+grep -F '#volumeWorker accepts' "$view/result" | grep -F '#otherConfiguration'
+
+cd "$source_root"
+cp -r .ael tests "$view/"
+cp -r prism "$view/"
+cd "$view/prism"
+sed -i 's/#blockStorage"/#cinder"/' ../.ael/product.k
+if ./check-contracts > "$view/result" 2>&1; then
+    echo "Accepted a service as a capability" >&2
+    exit 1
+fi
+grep -F '#cinder type' "$view/result" | grep -F '#ServiceIntegration'
+
+# A well-typed service can still reference the wrong worker.
+cp "$source_root/.ael/product.k" ../.ael/
+sed -i 's/sb:realisedBy sb:volumeWorker/sb:realisedBy sb:anotherWorker/' cloud/data/block-storage.ttl
+echo 'sb:anotherWorker a sb:Workload .' >>cloud/data/block-storage.ttl
+prism update cloud --yes
+if ./check-contracts > "$view/result" 2>&1; then
+    echo "Accepted the wrong service realisation" >&2
+    exit 1
+fi
+grep -F '#cinder realisedBy' "$view/result" | grep -F '#volumeWorker'

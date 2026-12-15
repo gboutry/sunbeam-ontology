@@ -1,0 +1,16 @@
+PREFIX sb: <https://example.org/sunbeam#>
+SELECT ?cloud ?region ?deployment ?member ?machine ?name ?role ?controller ?machineModel ?modelName ?number ?model ?app ?unit ?workload WHERE {
+  ?member a sb:Membership ; sb:inDeployment ?deployment ; sb:admits ?machine .
+  ?deployment sb:inRegion ?region .
+  ?region sb:inCloud ?cloud .
+  OPTIONAL { ?machine sb:hostname ?name }
+  OPTIONAL { ?member sb:assignedRole ?role }
+  OPTIONAL { ?ref sb:refersTo ?member ; sb:inModel ?machineModel ; sb:machineNumber ?number .
+             ?machineModel sb:managedBy ?controller ; sb:modelName ?modelName }
+  OPTIONAL {
+    ?unit sb:placedOn ?member ; sb:unitOf ?app .
+    ?app sb:inModel ?model .
+    OPTIONAL { ?unit sb:runs ?workload }
+  }
+}
+ORDER BY ?cloud ?region ?member

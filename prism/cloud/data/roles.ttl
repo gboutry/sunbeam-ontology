@@ -1,0 +1,13 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+sb:controlRole a sb:Role ; rdfs:label "Control" ;
+    rdfs:comment "Host the Kubernetes-based OpenStack control plane." .
+sb:computeRole a sb:Role ; rdfs:label "Compute" ;
+    rdfs:comment "Run the hypervisor and associated compute services." .
+sb:storageRole a sb:Role ; rdfs:label "Storage" ;
+    rdfs:comment "Provide Ceph storage through MicroCeph. The role alone does not identify a Cinder unit." .
+sb:networkRole a sb:Role ; rdfs:label "Network" ;
+    rdfs:comment "Provide OVN gateways for traffic between instances and external networks." .
+sb:regionControllerRole a sb:Role ; rdfs:label "Region controller" ;
+    rdfs:comment "Host shared cloud services for multiple regions. This dedicated role excludes other node roles." .

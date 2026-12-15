@@ -1,0 +1,34 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Interchangeable replicas of a synthetic service, independent of the Cinder example.
+sb:exampleApp a sb:Application ; sb:inModel sb:regionOneModel ; rdfs:label "Example replicated service" .
+sb:rackA a sb:FailureDomain ; rdfs:label "Rack A" .
+sb:rackB a sb:FailureDomain ; rdfs:label "Rack B" .
+sb:rackC a sb:FailureDomain ; rdfs:label "Rack C" .
+sb:regionOneHost sb:exposedTo sb:rackA .
+sb:hostA2 a sb:Machine ; sb:exposedTo sb:rackA ; rdfs:label "Second host in A" .
+sb:hostB a sb:Machine ; sb:exposedTo sb:rackB ; rdfs:label "Host in B" .
+sb:hostC a sb:Machine ; sb:exposedTo sb:rackC ; rdfs:label "Host in C" .
+sb:memberA2 a sb:Membership ; sb:admits sb:hostA2 ; sb:inDeployment sb:primaryDeployment ; rdfs:label "Member A2" .
+sb:memberB a sb:Membership ; sb:admits sb:hostB ; sb:inDeployment sb:primaryDeployment ; rdfs:label "Member B" .
+sb:memberC a sb:Membership ; sb:admits sb:hostC ; sb:inDeployment sb:primaryDeployment ; rdfs:label "Member C" .
+sb:replicaA1 a sb:Unit ; sb:unitOf sb:exampleApp ; sb:placedOn sb:regionOneMember ; rdfs:label "Replica A1" .
+sb:replicaA2 a sb:Unit ; sb:unitOf sb:exampleApp ; sb:placedOn sb:memberA2 ; rdfs:label "Replica A2" .
+sb:replicaB a sb:Unit ; sb:unitOf sb:exampleApp ; sb:placedOn sb:memberB ; rdfs:label "Replica B" .
+sb:replicaC a sb:Unit ; sb:unitOf sb:exampleApp ; sb:placedOn sb:memberC ; rdfs:label "Replica C" .
+
+sb:plannedVisit a sb:CapacityReview ; rdfs:label "Maintain C with three racks healthy" ;
+    sb:assesses sb:maintenance ; sb:protects sb:exampleApp ; sb:minimumSurvivors 1 ;
+    sb:verifiedUnit sb:replicaA1, sb:replicaA2, sb:replicaB, sb:replicaC ;
+    sb:proposedMember sb:memberC .
+
+sb:degradedVisit a sb:CapacityReview ; rdfs:label "Maintain C while B is down" ;
+    sb:assesses sb:maintenance ; sb:protects sb:exampleApp ; sb:minimumSurvivors 1 ;
+    sb:verifiedUnit sb:replicaA1, sb:replicaA2, sb:replicaC ;
+    sb:lostMember sb:memberB ; sb:proposedMember sb:memberC .
+
+sb:overlappingRemoval a sb:CapacityReview ; rdfs:label "Remove B while C is committed" ;
+    sb:assesses sb:remove ; sb:protects sb:exampleApp ; sb:minimumSurvivors 1 ;
+    sb:verifiedUnit sb:replicaA1, sb:replicaA2, sb:replicaB, sb:replicaC ;
+    sb:committedMember sb:memberC ; sb:proposedMember sb:memberB .

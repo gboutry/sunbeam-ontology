@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "invariant.confirmed_progress": {
+      "verifier_symbols": {
+        "tests::test_changes::Contracts::test_lost_reply": {
+          "file": "tests/test_changes.py",
+          "signature_hash": "e9d73ae1a8a4f06a7177b5c16c9de17f065fc511a927e8f3c747432b4f786a8f",
+          "body_hash": "3a58e3d963447d6c4bea2bb5c3f21f129842999ed8066fef914a728749333611"
+        }
+      }
+    },
+    "invariant.disruption_capacity": {
+      "verifier_symbols": {
+        "tests::test_changes::CompetingChanges::one_disruption": {
+          "file": "tests/test_changes.py",
+          "signature_hash": "1ca6e88acd986b47fa19bc1b28aaad93e292929ed5f94458ff89c75c814cf9a5",
+          "body_hash": "6b5da5413ee9031e83acfa42135741e76fed58df65a50ac2fad7dcc1996bd3e4"
+        }
+      }
+    },
+    "invariant.placement_exclusion": {
+      "verifier_symbols": {
+        "tests::test_changes::Contracts::test_visit_recovery": {
+          "file": "tests/test_changes.py",
+          "signature_hash": "2dc0b337bc5f62f2b025582a931edbab9cc107ee27829e2a1cb456124ccdcbe6",
+          "body_hash": "0017098e6d2a2276f59832cf87fc8883ba5764920dac84622d8f6b1484f6cd85"
+        }
+      }
+    },
+    "invariant.preserve_intent": {
+      "verifier_symbols": {
+        "tests::test_changes::Contracts::test_accept_revision": {
+          "file": "tests/test_changes.py",
+          "signature_hash": "e309bb293656d2f89d511fa034af47196b3c21cff4081e2bdae9a9d28ae79dd9",
+          "body_hash": "967a945f65c11183b3693926f2a346376d6bad33af1904cd9c49919b678e1d90"
+        },
+        "tests::test_changes::Contracts::test_replace_revision": {
+          "file": "tests/test_changes.py",
+          "signature_hash": "482a51596ad91774095db44c37b7293f65274a974eaf6016b39e0f6f4759d0f4",
+          "body_hash": "43b3678042e5a360cd31bd88d1169ad6ae9f23cb1a9c095b1e58935d966718d5"
+        }
+      }
+    },
+    "invariant.same_target": {
+      "verifier_symbols": {
+        "tests::test_changes::Contracts::test_resume": {
+          "file": "tests/test_changes.py",
+          "signature_hash": "a9076093d8137411b1a5726a611f2be946d5b8c85164d6155c1436148a4fd33d",
+          "body_hash": "a8e1e4b5a726d4dee5d8bc682ee52d7df5389fb5aecea1360fb06126c5467add"
+        }
+      }
+    }
+  }
+}

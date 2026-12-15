@@ -1,0 +1,8 @@
+PREFIX sb: <https://example.org/sunbeam#>
+SELECT ?capability ?service ?operator WHERE {
+  sb:cinderVolumeSnap sb:packages ?worker ; sb:exposes ?interface .
+  ?worker sb:accepts ?interface .
+  ?service sb:realisedBy ?worker .
+  ?capability sb:providedBy ?service .
+  ?operator sb:configuresThrough ?interface .
+}

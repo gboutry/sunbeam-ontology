@@ -1,0 +1,19 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix docs: <https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/> .
+@prefix code: <https://github.com/canonical/snap-openstack/blob/54be21690f37bcfa0a74903d73294057965b71c3/sunbeam-python/sunbeam/> .
+
+sb:AvailabilityZone dct:source docs:explanation\/design-considerations.rst .
+sb:Region dct:source docs:explanation\/design-considerations.rst .
+sb:Deployment dct:source docs:how-to\/misc\/multiregion-deployments.rst .
+sb:usesSharedServicesFrom dct:source docs:how-to\/misc\/multiregion-deployments.rst .
+sb:Role dct:source docs:explanation\/architecture.rst, code:core\/common.py .
+sb:regionControllerRole dct:source docs:how-to\/misc\/multiregion-deployments.rst .
+sb:modelName dct:source code:provider\/local\/deployment.py, code:provider\/maas\/deployment.py .
+sb:JujuController dct:source docs:explanation\/architecture.rst .
+sb:maintenance dct:source docs:explanation\/maintenance-mode.rst, docs:how-to\/operations\/maintenance-mode.rst .
+sb:networkRole dct:source docs:reference\/interactive-configuration-prompts.rst .
+sb:assignedRole dct:source docs:tutorial\/get-started-with-openstack.rst .
+sb:usesController dct:source docs:how-to\/misc\/using-an-existing-juju-controller.rst .
+sb:join dct:source docs:how-to\/operations\/scaling-the-cluster-out.rst .
+sb:remove dct:source docs:how-to\/operations\/scaling-the-cluster-in.rst .

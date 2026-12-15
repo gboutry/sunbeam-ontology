@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+view=$(mktemp -d)
+trap 'rm -rf "$view"' EXIT
+cp -r .ael tests prism "$view/"
+cd "$view/prism"
+file=cloud/data/example-redundancy.ttl
+cp "$file" "$view/original"
+prism sources update
+./capacity | jq -e '
+  map([(.review | split("#")[-1]), (.remaining | length), .worst, .sufficient]) ==
+    [["degradedVisit",2,0,false],["overlappingRemoval",2,0,false],["plannedVisit",3,1,true]]'
+
+planned() {
+    prism update cloud --yes >&2
+    ./capacity | jq -e 'map(select(.review | endswith("#plannedVisit"))) | .[0]'
+}
+
+# One power feed crosses rack boundaries. Count each replica only once.
+cat >>"$file" <<'TTL'
+sb:power a sb:FailureDomain .
+sb:regionOneHost sb:exposedTo sb:power .
+sb:hostA2 sb:exposedTo sb:power .
+sb:hostB sb:exposedTo sb:power .
+TTL
+planned | jq -e '(.remaining | length) == 3 and .sufficient == false and
+  any(.losses[]; (.domain | endswith("#power")) and .survivors == 0)'
+
+# Without placement evidence for B, only A can contribute.
+sed 's/sb:placedOn sb:memberB ; //' "$view/original" >"$file"
+planned | jq -e '(.remaining | length) == 2 and .sufficient == false'
+
+sed 's/sb:exposedTo sb:rackB ; //' "$view/original" >"$file"
+planned | jq -e '(.remaining | length) == 2 and .sufficient == false'
+
+sed 's/sb:placedOn sb:memberC ; //' "$view/original" >"$file"
+planned | jq -e '.targetPlaced == false and .worst == 1 and .sufficient == false'
+
+sed 's/minimumSurvivors 1/minimumSurvivors 2/' "$view/original" >"$file"
+planned | jq -e '.worst == 1 and .sufficient == false'
+
+# Loss and commitment on the same member consume a single replica.
+cp "$view/original" "$file"
+echo 'sb:plannedVisit sb:lostMember sb:memberA2 ; sb:committedMember sb:memberA2 .' >>"$file"
+planned | jq -e '(.remaining | length) == 2 and .worst == 1 and .sufficient'
+
+echo 'sb:plannedVisit sb:verifiedUnit sb:volumeUnit ; sb:lostMember sb:regionTwoMember .' >>"$file"
+prism update cloud --yes
+if ./check-contracts >"$view/result" 2>&1; then
+    echo 'Accepted evidence from another application or region' >&2
+    exit 1
+fi
+grep -F 'Conflicting topology scopes:' "$view/result" | grep -F 'volumeApp' | grep -F 'secondaryDeployment'

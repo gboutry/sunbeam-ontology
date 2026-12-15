@@ -1,0 +1,44 @@
+@prefix sb: <https://example.org/sunbeam#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sb:validateBoot a sb:Scenario ; rdfs:label "Validate instance boot options" ;
+    sb:illustrates sb:validation ; sb:involves sb:confirmOption .
+sb:confirmOption a sb:Decision ; rdfs:label "Which boot options have sufficient evidence?" ;
+    sb:inDomain sb:capabilities ; sb:guarantee "invariant.capability_available" .
+sb:sunbeam sb:decides sb:confirmOption .
+
+# Synthetic checks in one region. Volume boot was not exercised.
+sb:bootChecks a sb:Assessment ; rdfs:label "Boot options during a storage incident" ;
+    sb:assesses sb:validateBoot ; sb:acceptedRevision sb:regionOneBoot ;
+    sb:since "2026-01-01T12:00:00Z"^^xsd:dateTime ; sb:asOf "2026-01-01T12:05:00Z"^^xsd:dateTime .
+sb:regionOneBoot a sb:IntentRevision ; rdfs:label "Requested boot options in RegionOne" ;
+    sb:resource sb:regionOne ; sb:expects sb:imageBootCheck, sb:volumeBootCheck,
+        sb:identityCheck, sb:computeCheck, sb:imageCheck, sb:storageCheck .
+sb:imageBootCheck a sb:Expectation ; rdfs:label "Image boot" ; sb:checksOutcome sb:bootImage ; sb:desiredValue true .
+sb:volumeBootCheck a sb:Expectation ; rdfs:label "Volume boot" ; sb:checksOutcome sb:bootVolume ; sb:desiredValue true .
+sb:identityCheck a sb:Expectation ; rdfs:label "Identity" ; sb:checksOutcome sb:identity ; sb:desiredValue true .
+sb:computeCheck a sb:Expectation ; rdfs:label "Compute" ; sb:checksOutcome sb:compute ; sb:desiredValue true .
+sb:imageCheck a sb:Expectation ; rdfs:label "Image access" ; sb:checksOutcome sb:images ; sb:desiredValue true .
+sb:storageCheck a sb:Expectation ; rdfs:label "Block storage access" ; sb:checksOutcome sb:blockStorage ; sb:desiredValue true .
+
+sb:identityResult a sb:StateSample ; rdfs:label "Identity result in RegionOne" ;
+    sb:resource sb:regionOne ; sb:forRevision sb:regionOneBoot ; sb:checks sb:identityCheck ;
+    sb:source "Example regional validation" ; sb:observedAt "2026-01-01T12:03:00Z"^^xsd:dateTime ;
+    sb:observedValue true .
+sb:computeResult a sb:StateSample ; rdfs:label "Compute result in RegionOne" ;
+    sb:resource sb:regionOne ; sb:forRevision sb:regionOneBoot ; sb:checks sb:computeCheck ;
+    sb:source "Example regional validation" ; sb:observedAt "2026-01-01T12:03:00Z"^^xsd:dateTime ;
+    sb:observedValue true .
+sb:imageResult a sb:StateSample ; rdfs:label "Image access result in RegionOne" ;
+    sb:resource sb:regionOne ; sb:forRevision sb:regionOneBoot ; sb:checks sb:imageCheck ;
+    sb:source "Example regional validation" ; sb:observedAt "2026-01-01T12:03:00Z"^^xsd:dateTime ;
+    sb:observedValue true .
+sb:storageResult a sb:StateSample ; rdfs:label "Block storage result in RegionOne" ;
+    sb:resource sb:regionOne ; sb:forRevision sb:regionOneBoot ; sb:checks sb:storageCheck ;
+    sb:source "Example regional validation" ; sb:observedAt "2026-01-01T12:03:00Z"^^xsd:dateTime ;
+    sb:observedValue false .
+sb:imageBootResult a sb:StateSample ; rdfs:label "Image boot result in RegionOne" ;
+    sb:resource sb:regionOne ; sb:forRevision sb:regionOneBoot ; sb:checks sb:imageBootCheck ;
+    sb:source "Example regional validation" ; sb:observedAt "2026-01-01T12:03:00Z"^^xsd:dateTime ;
+    sb:observedValue true .

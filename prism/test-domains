@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Check the product examples against the product and payload graphs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+view=$(mktemp -d)
+trap 'rm -rf "$view"' EXIT
+cp -r .ael tests prism "$view/"
+cd "$view/prism"
+
+./check-contracts
+prism graph query --format json "$(cat core.rq)" | jq -e '
+  .data.bindings |
+  length == 13 and
+  (map(.capability) | contains(["Administrative identity and access", "Observability",
+                              "Validation", "Decommissioning"])) and
+  (map(select(.capability == "Maintenance") | .examples | tonumber) == [2])'
+prism graph query --format json "$(cat decisions.rq)" | jq -e '
+  .data.bindings |
+  (map(select(.domain == "Configuration") | [.owner, .guarantee]) | sort) ==
+    [["Cinder volume charm", "invariant.cache_limit"], ["cinder-volume snap", "invariant.cache_limit"]] and
+  (map(select(.scenario == "Take a node out for maintenance" and .owner == "snap-openstack") | .domain) | sort) ==
+    ["Availability", "Context", "Membership", "Placement"]'
+(
+    cd payload
+    ../check-contracts
+    prism graph query 'PREFIX sb: <https://example.org/sunbeam#> ASK { sb:CoreCapability ?p ?o }' | grep -Fx 'ASK: false'
+    prism graph query 'PREFIX sb: <https://example.org/sunbeam#> ASK { sb:Domain ?p ?o }' | grep -Fx 'ASK: false'
+)
+
+prism graph query --format json "$(cat dependencies.rq)" | jq -e '
+  [.data.bindings[] | [.option, .required] | map(split("#")[-1])] | sort ==
+    [["bootImage","identity"], ["bootImage","images"],
+     ["bootVolume","blockStorage"], ["bootVolume","identity"]]'
+prism graph query --format json "$(cat consumers.rq)" | jq -e '
+  [.data.bindings[] | [.consumer, .option] | map(split("#")[-1])] == [["compute","bootVolume"]]'
+prism graph query 'PREFIX sb: <https://example.org/sunbeam#> ASK { ?c sb:dependsOn+ ?c }' | grep -Fx 'ASK: false'
+
+file=cloud/data/scenarios.ttl
+cp "$file" "$view/original"
+expect_rejection() {
+    prism update cloud --yes
+    if ./check-contracts >"$view/result" 2>&1; then
+        echo "Unexpected acceptance of $1" >&2
+        exit 1
+    fi
+    grep -F "$1" "$view/result" || { cat "$view/result"; exit 1; }
+}
+
+echo 'sb:resolveMember sb:inDomain sb:placement .' >>"$file"
+expect_rejection 'Assign one domain'
+
+sed 's/sb:decides sb:applyLimit/sb:decides sb:applyLimit, sb:translateLimit/' "$view/original" >"$file"
+expect_rejection 'Name one Sunbeam component'
+
+sed 's/sb:cinderVolumeSnap sb:decides/sb:cinder sb:decides/' "$view/original" >"$file"
+expect_rejection 'Name one Sunbeam component'
+
+sed 's/invariant.disruption_capacity/invariant.cache_limit/' "$view/original" >"$file"
+expect_rejection 'Decision owner does not preserve invariant.cache_limit'
+
+sed 's/flow.remove/flow.join/' "$view/original" >"$file"
+expect_rejection 'Missing workflow guarantee: flow.join'
+
+cp "$view/original" "$file"
+echo 'sb:observability sb:providedBy sb:keystone .' >>"$file"
+expect_rejection 'Keep service providers on service integrations.'
+
+cp "$view/original" "$file"
+echo 'sb:example a sb:CoreCapability, sb:Capability ; rdfs:label "Example" ; rdfs:comment "Synthetic outcome" ; sb:drawsOn sb:context .' >>"$file"
+expect_rejection 'Expected one core requirement for https://example.org/sunbeam#example'
+
+cp "$view/original" "$file"
+echo 'sb:join sb:illustrates sb:validation .' >>"$file"
+expect_rejection 'Missing intent: flow.join needs requirement.validation'
+
+cp "$view/original" "$file"
+sed -i 's/#validation"/#observability"/' ../.ael/intent.k
+expect_rejection 'Expected one core requirement for'

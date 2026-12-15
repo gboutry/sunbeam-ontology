@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run from the Prism project whose packages supply the vocabulary.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+case "$PWD" in
+    "$root/prism") view=product ;;
+    "$root/prism/payload") view=payload ;;
+    *) echo "Run from prism/ or prism/payload/" >&2; exit 2 ;;
+esac
+
+ael --no-daemon --root "$root" check --strict --depth
+prism check
+prism sources update >&2
+if [[ $view == product ]]; then
+    prism graph query --format json "$(cat scope-errors.rq)" | jq -e '
+      .data.bindings | if . == [] then true else error("Conflicting topology scopes: \(.)") end' >/dev/null
+fi
+graph=$(prism graph query --format json '
+  PREFIX sb: <https://example.org/sunbeam#>
+  PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  SELECT ?subject ?relation ?object WHERE {
+    ?subject ?predicate ?object .
+    VALUES ?predicate { rdf:type sb:providedBy sb:realisedBy sb:configuresThrough
+                       sb:packages sb:exposes sb:consumes sb:premise sb:accepts sb:observes sb:criterion sb:decides sb:guarantee sb:workflow sb:involves sb:illustrates }
+    BIND(IF(?predicate = rdf:type, "type", STRAFTER(STR(?predicate), "#")) AS ?relation)
+  }')
+
+ael --no-daemon --root "$root" inspect --all --json |
+    jq -er --arg view "$view" --argjson graph "$graph" -f "$root/prism/contracts.jq"
