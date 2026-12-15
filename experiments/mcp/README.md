@@ -50,3 +50,7 @@ snap configuration and template. The Prism handoff identifies the shared
 interface and rule. Source locations refer to the checkouts at startup.
 These examples establish where to investigate. They provide no evidence
 that the current implementation satisfies a contract.
+
+The [contributor trial](trial.md) records how agents used this mount from a single repository.
+
+The [follow-up comparison](comparison.md) tests local guidance, a static AEL contract and MCPFS on a cache fix and a backend readiness review.

@@ -1,0 +1,26 @@
+--- a/cinder_volume/configuration.py
++++ b/cinder_volume/configuration.py
+@@ -57,6 +57,12 @@
+     default_volume_type: str | None = None
+     cluster: str | None = None
+
++    @model_validator(mode="after")
++    def _normalize_cache(self) -> "CinderConfiguration":
++        if not self.image_volume_cache_enabled:
++            self.image_volume_cache_max_size_gb = 0
++        return self
++
+
+ class IdentityConfiguration(ParentConfig):
+     """Keystone credentials for cinder to authenticate to other services."""
+--- a/cinder_volume/templates/cinder.conf.j2
++++ b/cinder_volume/templates/cinder.conf.j2
+@@ -73,7 +73,7 @@
+ lock_path = {{ snap_paths.common }}/lib/cinder/tmp
+
+ [backend_defaults]
+-image_volume_cache_enabled = {{ cinder.image_volume_cache_enabled }}
++image_volume_cache_enabled = {{ cinder.image_volume_cache_enabled and cinder.image_volume_cache_max_size_gb > 0 }}
+ image_volume_cache_max_size_gb = {{ cinder.image_volume_cache_max_size_gb }}
+ image_volume_cache_max_count = {{ cinder.image_volume_cache_max_count }}
+ target_helper = lioadm

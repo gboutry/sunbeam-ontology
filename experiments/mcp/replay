@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run a hidden check in a fresh copy, optionally against a contributor's snap.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+"$here/../cinder/prepare" "$tmp/pair" clean
+cd "$tmp/pair"
+case "${1:-}" in
+    swap)
+        cp "$here/tests/test_swap.py" charm/tests/unit/
+        ./check charm tests/unit/test_swap.py -s --tb=short
+        ;;
+    clean|seed|patch)
+        if [[ $1 == seed ]]; then
+            patch -s -d snap -p1 <"$here/cache.patch"
+        elif [[ $1 == patch ]]; then
+            src=${2:?Provide the absolute path to the contributor snap}
+            mv snap original
+            mkdir snap
+            cp -a "$src"/{cinder_volume,pyproject.toml,tests} snap/
+        fi
+        ./check snap
+        cp "$here/../cinder/tests/test_render.py" snap/tests/test_render_boundary.py
+        cp "$here/tests/test_matrix.py" snap/tests/
+        result=0
+        ./check snap tests/test_matrix.py --tb=short || result=1
+        "$here/../cinder/score" "$PWD" || result=1
+        exit "$result"
+        ;;
+    *) echo "Usage: $0 clean|seed|swap|patch /path/to/cinder-volume" >&2; exit 2 ;;
+esac
