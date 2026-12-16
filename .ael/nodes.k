@@ -5,7 +5,6 @@ import ext
 _nodes = ref.component("orchestration")
 
 ael.Invariant("placement_exclusion") {
-    aliases = ["maintenance_exclusion"]
     title = "Placement exclusion"
     assumes = [ref.assumption("node_observation"), ref.assumption("compute_host_identity")]
     category = "consistency"
@@ -20,7 +19,6 @@ ael.Assumption("failure_scope") {
 }
 
 ael.Invariant("disruption_capacity") {
-    aliases = ["maintenance_capacity"]
     title = "Combined disruption impact"
     assumes = [ref.assumption("failure_scope")]
     description = "For each affected service, exclude the union of existing losses, committed disruptions and the proposed change. Check the remaining verified capacity against every required failure scenario. Multiple replicas sharing a failure domain may disappear together. A shortfall blocks the change without establishing an outage."

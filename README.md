@@ -10,7 +10,7 @@ Run `ael serve` and open **Document → Full**. Group by file and start with
 The Workbench groups terms and domain boundaries under **Intent → Constraints**.
 The examples describe possible deployments and observations. They are never evidence about a live cloud.
 
-Follow a maintenance request with AEL 0.2.0.
+Follow a maintenance request with AEL 0.3.0.
 
 ```sh
 ael inspect requirement.maintenance
@@ -251,10 +251,11 @@ compare evidence across records, resolve transitive dependencies and count survi
 after a shared failure. A passing schema check alone cannot establish that an option
 is available or that a disruption is safe.
 
-From this directory with AEL 0.2.0, run:
+From this directory with AEL 0.3.0, run:
 
 ```sh
-ael check --strict --depth
+ael check --strict
+ael vet
 ael map
 ael inspect requirement.maintenance
 ael inspect requirement.block_storage
@@ -272,7 +273,8 @@ The product view includes consumers of a component. To check a payload's own vie
 view=$(mktemp -d)
 mkdir "$view/.ael"
 cp -r .ael/kcl.mod .ael/ext .ael/payload.k .ael/volume.k "$view/.ael/"
-ael --no-daemon --root "$view" check --strict --depth
+ael --no-daemon --root "$view" check --strict
+ael --no-daemon --root "$view" vet
 ael --no-daemon --root "$view" inspect component.volume_worker
 ```
 

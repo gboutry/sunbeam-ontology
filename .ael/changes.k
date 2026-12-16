@@ -11,7 +11,6 @@ ael.Assumption("provider_evidence") {
 }
 
 ael.Invariant("same_target") {
-    aliases = ["maintenance_target"]
     title = "Stable change target"
     category = "consistency"
     scope = [_cloud]

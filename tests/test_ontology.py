@@ -76,7 +76,7 @@ class Ontology(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             spec = Path(root) / ".ael"
             shutil.copytree(Path(__file__).resolve().parents[1] / ".ael", spec,
-                            ignore=shutil.ignore_patterns(".gen", "verification.k", "ael.lock"))
+                            ignore=shutil.ignore_patterns(".gen", "verification.k", "ael.pins"))
             path = spec / "topology_examples.k"
             text = path.read_text().replace("= _secondary_controller", "= _primary_controller")
             text = text.replace("assigned_role = [_storage_role]",
@@ -216,7 +216,7 @@ class Ontology(unittest.TestCase):
             with self.subTest(change=after), tempfile.TemporaryDirectory() as root:
                 spec = Path(root) / ".ael"
                 shutil.copytree(Path(__file__).resolve().parents[1] / ".ael", spec,
-                                ignore=shutil.ignore_patterns(".gen", "verification.k", "ael.lock"))
+                                ignore=shutil.ignore_patterns(".gen", "verification.k", "ael.pins"))
                 path = spec / f"{file}.k"
                 text = path.read_text()
                 self.assertIn(before, text)
@@ -226,7 +226,7 @@ class Ontology(unittest.TestCase):
                     cwd=root, capture_output=True, text=True,
                 )
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn("model/schema", result.stdout + result.stderr)
+                self.assertIn("spec/schema", result.stdout + result.stderr)
 
     def test_retry_identity(self):
         connections = list(self.examples("connection").values())
@@ -379,7 +379,9 @@ class Ontology(unittest.TestCase):
                 shutil.copytree(source / "ext", spec / "ext")
                 for name in ("kcl.mod", "payload.k", f"{payload}.k"):
                     shutil.copy(source / name, spec)
-                subprocess.run(["ael", "--no-daemon", "check", "--strict", "--depth"],
+                subprocess.run(["ael", "--no-daemon", "check", "--strict"],
+                               cwd=root, check=True, capture_output=True)
+                subprocess.run(["ael", "--no-daemon", "vet"],
                                cwd=root, check=True, capture_output=True)
                 model = load_model(root)
                 self.assertIn(f"component.{workload}", model)
@@ -397,4 +399,4 @@ class Ontology(unittest.TestCase):
                 result = subprocess.run(["ael", "--no-daemon", "check", "--strict"],
                                         cwd=root, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 1)
-                self.assertIn("model/unresolved-ref", result.stdout + result.stderr)
+                self.assertIn("spec/unresolved-ref", result.stdout + result.stderr)
