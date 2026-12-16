@@ -1,18 +1,18 @@
 """Exercise the proposed contracts against supplied facts, without a live cloud."""
 
 import unittest
-from functools import cache
 
 from hypothesis import given, settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
 from contracts import effects, key, load_model, shared_state
 
-model = cache(load_model)
+# Compile once outside the timed Hypothesis examples.
+MODEL = load_model()
 
 
 def advance(phase, action, facts, state="request"):
-    rules = model()[f"state.orchestration::{state}"]["entity"]["extra"]["rules"]
+    rules = MODEL[f"state.orchestration::{state}"]["entity"]["extra"]["rules"]
     destinations = [
         edge["destination"]
         for edge in rules
@@ -32,7 +32,7 @@ COMPLETE = {"outcome_confirmed", "nothing_outstanding"}
 
 class Contracts(unittest.TestCase):
     def test_composition(self):
-        for name, item in model().items():
+        for name, item in MODEL.items():
             if item["entity"].get("subtype") != "change":
                 continue
             with self.subTest(flow=name):
@@ -40,7 +40,7 @@ class Contracts(unittest.TestCase):
                 steps = [step["id"] for step in flow["steps"]]
                 self.assertEqual(steps[0], "orchestration::admit")
                 self.assertEqual(steps[-1], "orchestration::reconcile")
-                obligations = effects(model(), name.removeprefix("flow."))[2]
+                obligations = effects(MODEL, name.removeprefix("flow."))[2]
                 obligations.update({
                     "invariant.same_target",
                     "invariant.preserve_intent",
@@ -79,12 +79,12 @@ class Contracts(unittest.TestCase):
 
     def test_interactions(self):
         self.assertEqual(
-            shared_state(model(), "enter_maintenance", "remove"),
+            shared_state(MODEL, "enter_maintenance", "remove"),
             {"state.orchestration::disruptions", "state.orchestration::exclusions",
              "state.orchestration::members"},
         )
         self.assertEqual(
-            shared_state(model(), "join", "enter_maintenance"),
+            shared_state(MODEL, "join", "enter_maintenance"),
             {"state.orchestration::members"},
         )
 
