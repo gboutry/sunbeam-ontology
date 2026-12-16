@@ -7,6 +7,7 @@ schema Capability[slug: str](ael.Requirement):
     id = slug
     subtype = "capability"
     iri?: str
+    depends_on?: [ael.RequirementRef]
     acceptance: str
     check:
         len(acceptance.strip()) > 0, "Name an observable deployment check"
@@ -18,9 +19,12 @@ schema CoreCapability[slug: str](ael.Requirement):
     iri: str
     acceptance: str
     boundary: str
+    domains: [ael.ConstraintRef]
+    scenarios?: [Scenario]
     check:
-        len(iri.strip()) > 0, "Identify the Prism core capability"
+        len(iri.strip()) > 0, "Identify the core capability"
         len(acceptance.strip()) > 0, "Describe an observable acceptance check"
+        len(domains) > 0, "Identify the relevant decision domains"
         len(boundary.strip()) > 0, "Identify the limit of Sunbeam's responsibility"
 
 schema Readiness[slug: str, owner: ael.ComponentRef](ael.Invariant):
@@ -53,11 +57,17 @@ schema Service[slug: str](ael.Component):
     subtype = "service"
     iri: str
 
-schema Operator[slug: str](ael.Component):
-    """A workload operator described in the product graph."""
+schema Operator[slug: str, workload: ael.ComponentRef, settings: ael.InterfaceRef](ael.Component):
+    """Report a change only after checking its effect on the intended workload."""
     id = slug
     subtype = "operator"
-    iri: str
+    iri?: str
+    dependencies: [ael.ComponentRef]
+    interfaces: [ael.InterfaceRef]
+    obligations: [ael.InvariantRef]
+    uses = dependencies + [ael.Use(workload) { via = [settings] }]
+    consumes = [settings] + interfaces
+    preserves = [ref.invariant("confirm_effective_settings")] + obligations
 
 schema Payload[slug: str](ael.Component):
     """Deployable software responsible for configuring its workload."""

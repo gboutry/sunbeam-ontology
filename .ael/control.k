@@ -57,20 +57,35 @@ ext.Readiness("unit_ready", ref.component("operators")) {
     required_evidence = "Required integrations and local workload checks satisfy the unit's contract at reconciliation."
 }
 
-ext.Operator("volume_operator") {
+ext.Operator("volume_operator", ref.component("volume_worker"), ref.interface("volume_configuration")) {
     iri = "https://example.org/sunbeam#cinderVolumeCharm"
     parent = ref.component("operators")
     title = "Volume operator"
     statement = "The volume operator translates service settings into configuration for the volume worker."
-    uses = [ref.component("juju"), ref.component("snapd"), ref.component("volume_worker")]
-    consumes = [ref.interface("volume_configuration"), ref.interface("snap_settings")]
-    preserves = [ref.invariant("cache_limit")]
+    dependencies = [ref.component("juju"), ref.component("snapd")]
+    interfaces = [ref.interface("snap_settings")]
+    obligations = [ref.invariant("cache_limit")]
 }
 
-ael.Component("hypervisor_operator") {
+ext.Operator("hypervisor_operator", ref.component("hypervisor"), ref.interface("hypervisor_configuration")) {
     parent = ref.component("operators")
     title = "Hypervisor operator"
     statement = "The hypervisor operator supplies compute and networking configuration to the host workload."
-    uses = [ref.component("juju"), ref.component("snapd"), ref.component("hypervisor")]
-    consumes = [ref.interface("hypervisor_configuration"), ref.interface("snap_settings")]
+    dependencies = [ref.component("juju"), ref.component("snapd")]
+    interfaces = [ref.interface("snap_settings")]
+    obligations = [ref.invariant("network_mapping")]
+}
+
+ael.Invariant("confirm_effective_settings") {
+    title = "Confirm effective settings"
+    statement = "Report a setting as effective only when observations for the intended workload and target agree with the accepted value."
+    category = "consistency"
+    scope = [ref.component("volume_operator"), ref.component("hypervisor_operator")]
+}
+
+ael.Invariant("network_mapping") {
+    title = "Physical network mapping"
+    statement = "Carry the requested physical network and bridge association through to the intended compute host."
+    category = "consistency"
+    scope = [ref.component("hypervisor_operator")]
 }

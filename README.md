@@ -2,9 +2,34 @@
 
 This draft describes what operators can do with Sunbeam and the evidence they need to assess the result. Cinder and Nova define the behaviour of their APIs. Sunbeam owns deployment, configuration and integration with the selected resources.
 
+## Explore the ontology
+
+The [.ael](.ael) directory holds the product vocabulary, contracts and synthetic examples.
+Run `ael serve` and open **Document → Full**. Group by file and start with
+[`intent.k`](.ael/intent.k) for operator outcomes or [`terms.k`](.ael/terms.k) for definitions.
+The Workbench groups terms and domain boundaries under **Intent → Constraints**.
+The examples describe possible deployments and observations. They are never evidence about a live cloud.
+
+Follow a maintenance request with AEL 0.2.0.
+
+```sh
+ael inspect requirement.maintenance
+ael inspect decision.admit_disruption
+ael inspect invariant.disruption_capacity
+ael inspect flow.enter_maintenance
+ael inspect constraint.term_capacity_review
+```
+
+A domain describes who controls a decision. A scenario groups the decisions
+relevant to one example. A flow orders the actions. For instance, cancellation and
+normal return use different flows but share the same return scenario.
+The [record types](.ael/ext/records.k) distinguish a membership from a machine
+and an accepted revision from an observation. See the [examples](.ael/topology_examples.k)
+for two models that both number a machine `0`.
+
 ## Core capabilities
 
-The [core catalogue](prism/cloud/data/core-capabilities.ttl) describes 13 cloud management outcomes. Each one draws on existing decision domains. The [catalogue query](prism/core.rq) shows the outcome, domains and number of worked examples. Core status describes product scope. It says nothing about whether a particular deployment enables or supports a capability.
+The [core catalogue](.ael/intent.k) describes 13 cloud management outcomes. Each one draws on existing decision domains. Inspect a requirement to see its domains and worked examples. Core status describes product scope. It says nothing about whether a particular deployment enables or supports a capability.
 
 - Observability makes health signals available. Validation checks selected expectations and identifies missing results. Neither alone proves high availability.
 - Administrative access concerns authority over a deployment. Keystone integration describes a service available to the cloud.
@@ -19,7 +44,7 @@ The [documentation map](sources.md) explains the vocabulary, evidence and open q
 ## Which machine does a change target?
 
 A connection selects a cloud and optionally a region. A Sunbeam deployment
-manages a set of members. In the [multi-region example](prism/cloud/data/example-topology.ttl),
+manages a set of members. In the [multi-region example](.ael/topology_examples.k),
 the secondary deployment consumes Keystone and Horizon from the primary.
 Each has its own Juju controller. Both happen to have a model named
 `openstack-machines` and a machine numbered `0`.
@@ -53,7 +78,7 @@ Both members have the storage role. Only RegionOne has a recorded Cinder
 unit. The role describes a Ceph responsibility. Evidence of unit placement
 must come from the deployment.
 
-The [retry example](prism/same-target.jq) compares the original cloud,
+The [retry example](.ael/changes.k) compares the original cloud,
 region, deployment, membership and machine incarnation with the distinct candidates
 for one lookup. Two aliases can identify one target. A missing result,
 an ambiguous lookup, a new admission or a replacement machine leaves
@@ -83,15 +108,15 @@ The providers retain control of scheduling.
 
 The [desired state](.ael/reconciliation.k) comes from the latest accepted revision for the target and scope. A proposal based on an older revision needs reassessment. Accepting a change establishes what Sunbeam should achieve. Observing the target establishes what actually took effect.
 
-The [worked comparisons](prism/README.md#compare-desired-and-observed-state) answer a different question from the request history. If a worker drifts after a confirmed change, the original request remains confirmed. If a reply was lost, a mismatch alone cannot establish that the earlier action has stopped. Check outstanding work before deciding whether to retry.
+The [worked comparisons](.ael/evidence_examples.k) answer a different question from the request history. If a worker drifts after a confirmed change, the original request remains confirmed. If a reply was lost, a mismatch alone cannot establish that the earlier action has stopped. Check outstanding work before deciding whether to retry.
 
 ## Decision ownership
 
 A domain groups related decisions across workflows. A decision belongs to one domain and has one accountable Sunbeam component. Several components can preserve the same guarantee at different boundaries. Providers supply observations and implement their own policies.
 
-The [domain catalogue](prism/cloud/data/domains.ttl) defines context, membership, placement, availability, configuration, capabilities, storage, networking and trust. Each definition names the limit of Sunbeam's responsibility. The [worked scenarios](prism/cloud/data/scenarios.ttl) and [boot validation](prism/cloud/data/example-availability.ttl) exercise six domains. The other three have definitions only. These are proposed contracts for review.
+The [domain catalogue](.ael/domains.k) defines context, membership, placement, availability, configuration, capabilities, storage, networking and trust. Each definition names the limit of Sunbeam's responsibility. The [worked scenarios](.ael/scenarios.k) and [boot validation](.ael/evidence_examples.k) exercise six domains. The other three have definitions only. These are proposed contracts for review.
 
-Run the [decision query](prism/decisions.rq) from the product view to see the owner and AEL invariant for each question. Domain assignments live in the product graph so the payload contract can stand alone.
+Inspect the [decision contracts](.ael/responsibilities.k) to see the owner and AEL invariant for each question. Domain assignments live in the product graph so the payload contract can stand alone.
 
 ### Node maintenance
 
@@ -105,13 +130,13 @@ The [node contracts](.ael/nodes.k) describe the proposed obligations of snap-ope
 
 A failure domain groups machines that can fail together. A rack and a power feed can overlap. For each affected service, consider existing losses, outstanding commitments and the proposed change together. Then check whether the remaining verified capacity can withstand the losses required by the service owner.
 
-The [worked example](prism/README.md#assess-a-planned-disruption) puts two replicas in rack A and one each in B and C. With B down, maintaining C leaves two replicas in A. Both disappear if A fails. Sunbeam must defer that change even if the service currently responds.
+The [worked example](.ael/topology_examples.k) puts two replicas in rack A and one each in B and C. With B down, maintaining C leaves two replicas in A. Both disappear if A fails. Sunbeam must defer that change even if the service currently responds.
 
 The example assumes interchangeable replicas. The service owner defines what capacity is usable and what failures the service must tolerate. Infrastructure providers supply evidence about shared exposure. The [admission contract](.ael/nodes.k) leaves quorum and failover behaviour to the service.
 
 ### Changes across workflows
 
-[Change requests](.ael/changes.k) bind authority, intent and identity across retries. The [shared flow schema](.ael/ext/vocabulary.k) wraps each change in admission and reconciliation. The product graph connects each scenario to its decisions. AEL checks the local contracts, and the [integration check](prism/README.md#decision-ownership) checks that the flow and responsible component preserve each linked guarantee.
+[Change requests](.ael/changes.k) bind authority, intent and identity across retries. The [shared flow schema](.ael/ext/vocabulary.k) wraps each change in admission and reconciliation. The product graph connects each scenario to its decisions. AEL checks the local contracts, and the [integration check](tests/test_ontology.py) checks that the flow and responsible component preserve each linked guarantee.
 
 | Change | Evidence that matters |
 |---|---|
@@ -192,7 +217,7 @@ The [worker contract](.ael/volume.k) uses AEL's `preserves` edge to identify the
 
 For example, the worker may be running with the correct configuration while a check of backend A times out. That observation leaves the required connectivity evidence missing. A successful response for backend B cannot fill the gap. If the check returns a cached response for B as if it came from A, the response identity assumption is challenged. The reporting obligation still applies.
 
-The [observation schema](prism/payload/observations/definitions/observations.ttl) describes records separately from the rule. A valid record can describe failure. Without sufficient current evidence the readiness claim remains unestablished. AEL acceptance examples and `required_evidence` describe what to check and never count as measurements.
+The [observation schema](.ael/ext/records.k) describes records separately from the rule. A valid record can describe failure. Without sufficient current evidence the readiness claim remains unestablished. AEL acceptance examples and `required_evidence` describe what to check and never count as measurements.
 
 ## Where meaning changes
 
@@ -208,9 +233,9 @@ A unit can report Active while Cinder reports a different backend from the one r
 
 ## What does a failed dependency tell us?
 
-A backend failure puts the workers using that backend in question. Other workers may still serve requests. Follow the [dependency paths](prism/exposure.rq) to identify which outcomes to check, then assess each outcome in the affected region.
+A backend failure puts the workers using that backend in question. Other workers may still serve requests. Follow the [dependency paths](.ael/integrations.k) to identify which outcomes to check, then assess each outcome in the affected region.
 
-In the [boot example](prism/README.md#which-boot-options-can-we-confirm), a regional block storage check failed. Sunbeam cannot confirm boot from an existing volume. The separate image boot check and its dependencies passed. Those results say nothing about running instances or other regions.
+In the [boot example](.ael/evidence_examples.k), a regional block storage check failed. Sunbeam cannot confirm boot from an existing volume. The separate image boot check and its dependencies passed. Those results say nothing about running instances or other regions.
 
 ## Worked handoff
 
@@ -256,7 +281,3 @@ For the hypervisor, substitute `hypervisor.k` and `component.hypervisor`. Both v
 - Sunbeam maintainers and service owners need to agree on the disruption limits and evidence for each role before enforcing maintenance admission.
 - Service owners need to agree on the evidence required to declare readiness and how long observations remain useful. The examples describe desired outcomes, not existing health checks.
 - Sunbeam maintainers need to choose how repositories consume versioned definitions before adopting local specs. Keep shared interface meaning here and source bindings, verification commands and implementation choices with their owning projects.
-
-See the [Prism experiment](prism/README.md#link-behavioural-contracts) for the Cinder Volume link between the shared graph and local contracts.
-
-Use the [Sunbeam MCP prototype](experiments/mcp/README.md) to look up AEL contracts and related Prism concepts from a source file.

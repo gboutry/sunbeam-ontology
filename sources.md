@@ -1,6 +1,6 @@
 # How the Sunbeam vocabulary relates to the documentation
 
-Use the [source map](prism/cloud/data/topology-sources.ttl) to trace selected concepts to a specific revision of the documentation or provider code. The examples describe possible deployments. The AEL guarantees are proposals for review. A passing model check establishes agreement between declarations.
+Use the [source map](#pinned-sources) to trace selected concepts to a specific revision of the documentation or provider code. The examples describe possible deployments. The AEL guarantees are proposals for review. A passing model check establishes agreement between declarations.
 
 ## Reading the four documentation sections
 
@@ -28,3 +28,20 @@ The [external controller guide](../canonical-openstack-docs/docs/how-to/misc/usi
 ## Coverage limits
 
 This map covers topology, node responsibilities and selected lifecycle decisions. The [manifest explanation](../canonical-openstack-docs/docs/explanation/deployment-manifest.rst) and [reference](../canonical-openstack-docs/docs/reference/manifest-file-reference.rst) describe inputs to configuration. The shared ontology tracks accepted intent and effective state. Individual configuration keys, installation commands and optional feature settings remain in their owning documentation.
+
+## Pinned sources
+
+- AvailabilityZone — [design-considerations.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/explanation/design-considerations.rst)
+- Deployment — [multiregion-deployments.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/how-to/misc/multiregion-deployments.rst)
+- JujuController — [architecture.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/explanation/architecture.rst)
+- Region — [design-considerations.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/explanation/design-considerations.rst)
+- Role — [architecture.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/explanation/architecture.rst), [common.py](https://github.com/canonical/snap-openstack/blob/54be21690f37bcfa0a74903d73294057965b71c3/sunbeam-python/sunbeam/core/common.py)
+- assignedRole — [get-started-with-openstack.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/tutorial/get-started-with-openstack.rst)
+- join — [scaling-the-cluster-out.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/how-to/operations/scaling-the-cluster-out.rst)
+- maintenance — [maintenance-mode.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/explanation/maintenance-mode.rst), [maintenance-mode.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/how-to/operations/maintenance-mode.rst)
+- modelName — [deployment.py](https://github.com/canonical/snap-openstack/blob/54be21690f37bcfa0a74903d73294057965b71c3/sunbeam-python/sunbeam/provider/local/deployment.py), [deployment.py](https://github.com/canonical/snap-openstack/blob/54be21690f37bcfa0a74903d73294057965b71c3/sunbeam-python/sunbeam/provider/maas/deployment.py)
+- networkRole — [interactive-configuration-prompts.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/reference/interactive-configuration-prompts.rst)
+- regionControllerRole — [multiregion-deployments.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/how-to/misc/multiregion-deployments.rst)
+- remove — [scaling-the-cluster-in.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/how-to/operations/scaling-the-cluster-in.rst)
+- usesController — [using-an-existing-juju-controller.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/how-to/misc/using-an-existing-juju-controller.rst)
+- usesSharedServicesFrom — [multiregion-deployments.rst](https://github.com/canonical/canonical-openstack-docs/blob/7d4f68019c43c8eb7abf92d2e1423815963491a1/docs/how-to/misc/multiregion-deployments.rst)

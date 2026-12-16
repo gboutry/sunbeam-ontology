@@ -35,6 +35,7 @@ ext.Readiness("capability_available", ref.component("sunbeam")) {
 
 ext.Capability("block_storage") {
     iri = "https://example.org/sunbeam#blockStorage"
+    depends_on = [ref.requirement("identity")]
     title = "Block storage integration"
     statement = "When block storage is requested, Sunbeam connects Cinder to the selected storage backend."
     acceptance = "Compare the requested backend with the backend reported by the deployed Cinder volume service and check that the service is up."
@@ -42,6 +43,7 @@ ext.Capability("block_storage") {
 
 ext.Capability("compute") {
     iri = "https://example.org/sunbeam#compute"
+    depends_on = [ref.requirement("identity")]
     title = "Compute integration"
     statement = "Sunbeam integrates hosts assigned the compute role with Nova."
     acceptance = "Check that Nova reports a compute service for each requested compute host and that those services are up."
@@ -62,10 +64,11 @@ ext.Service("block_storage_service") {
     uses = [ael.Use(ref.component("volume_worker")) { purpose = "Connect the deployed service to its backend worker." }]
 }
 
-ael.Component("compute_service") {
+ext.Service("compute_service") {
+    iri = "https://example.org/sunbeam#nova"
     parent = ref.component("services")
     title = "Compute service"
     statement = "Sunbeam deploys Nova as the provider of compute."
-    satisfies = [ref.requirement("compute")]
+    satisfies = [ref.requirement("compute"), ref.requirement("boot_volume"), ref.requirement("boot_image")]
     uses = [ael.Use(ref.component("hypervisor")) { purpose = "Connect Nova to the configured compute hosts." }]
 }
