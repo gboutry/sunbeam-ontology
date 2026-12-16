@@ -36,6 +36,8 @@ class Contracts(unittest.TestCase):
             if item["entity"].get("subtype") != "change":
                 continue
             with self.subTest(flow=name):
+                relations = {edge["rel"] for edge in item["outgoing"]}
+                self.assertFalse({"actions", "obligations"} & relations)
                 flow = item["entity"]["body"]["Flow"]
                 steps = [step["id"] for step in flow["steps"]]
                 self.assertEqual(steps[0], "orchestration::admit")
@@ -45,6 +47,7 @@ class Contracts(unittest.TestCase):
                     "invariant.same_target",
                     "invariant.preserve_intent",
                     "invariant.confirmed_progress",
+                    "invariant.deployment_convergence",
                 })
                 self.assertLessEqual(obligations, {key(r) for r in flow["preserves"]})
 

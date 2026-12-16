@@ -51,13 +51,10 @@ schema Service[slug: str](ael.Component):
     id = slug
     subtype = "service"
 
-schema Operator[slug: str, workload: ael.ComponentRef, settings: ael.InterfaceRef](ael.Component):
+schema Operator[slug: str, workload: ael.ComponentRef, settings: ael.InterfaceRef, dependencies: [ael.ComponentRef], interfaces: [ael.InterfaceRef], obligations: [ael.InvariantRef]](ael.Component):
     """Report a change only after checking its effect on the intended workload."""
     id = slug
     subtype = "operator"
-    dependencies: [ael.ComponentRef]
-    interfaces: [ael.InterfaceRef]
-    obligations: [ael.InvariantRef]
     uses = dependencies + [ael.Use(workload) { via = [settings] }]
     consumes = [settings] + interfaces
     preserves = [ref.invariant("confirm_effective_settings")] + obligations
@@ -72,13 +69,11 @@ schema Orchestrator[slug: str](ael.Component):
     id = slug
     subtype = "orchestrator"
 
-schema Change[slug: str](ael.Flow):
+schema Change[slug: str, actions: [ael.OperationRef], obligations: [ael.InvariantRef]](ael.Flow):
     """A bounded change to one deployment, including recovery of the same request."""
     id = slug
     subtype = "change"
     mode = "reconcile"
-    actions: [ael.OperationRef]
-    obligations: [ael.InvariantRef]
     steps = [ref.component("orchestration").operation("admit")] + actions + [ref.component("orchestration").operation("reconcile")]
     preserves = [
         ref.invariant("same_target")

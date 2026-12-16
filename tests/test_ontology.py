@@ -74,7 +74,12 @@ class Ontology(unittest.TestCase):
             ("volume_operator", "cache_limit"),
             ("hypervisor_operator", "network_mapping"),
         ):
-            operator = self.entities[f"component.{owner}"]["body"]["Component"]
+            entity = self.entities[f"component.{owner}"]
+            self.assertFalse({"dependencies", "interfaces", "obligations"} & entity.get("extra", {}).keys())
+            operator = entity["body"]["Component"]
+            dependencies = {ref["id"] for ref in operator["uses"] if "target" not in ref}
+            self.assertLessEqual({"juju", "snapd"}, dependencies)
+            self.assertIn("snap_settings", {ref["id"] for ref in operator["consumes"]})
             guarantees = {ref["id"] for ref in operator["preserves"]}
             self.assertIn("confirm_effective_settings", guarantees)
             self.assertIn(local, guarantees)

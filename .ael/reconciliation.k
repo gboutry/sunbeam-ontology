@@ -52,10 +52,12 @@ ael.Operation(_owner, "observe") {
     writes = [_owner.state("observations")]
 }
 
-ext.Change("configure_cache") {
+ext.Change(
+    "configure_cache",
+    actions = [_owner.operation("accept"), _owner.operation("apply"), _owner.operation("observe")],
+    obligations = [ref.invariant("cache_limit")]
+) {
     title = "Reconcile the image cache limit"
     statement = "Carry the accepted size limit through the charm and snap. Check both the effective limit and the independent enable flag. Report unresolved differences without overwriting newer intent."
     satisfies = [ref.requirement("configuration_management")]
-    actions = [_owner.operation("accept"), _owner.operation("apply"), _owner.operation("observe")]
-    obligations = [ref.invariant("cache_limit")]
 }

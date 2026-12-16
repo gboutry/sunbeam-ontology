@@ -56,22 +56,30 @@ ext.Readiness("unit_ready", ref.component("operators")) {
     required_evidence = "Required integrations and local workload checks satisfy the unit's contract at reconciliation."
 }
 
-ext.Operator("volume_operator", ref.component("volume_worker"), ref.interface("volume_configuration")) {
+ext.Operator(
+    "volume_operator",
+    ref.component("volume_worker"),
+    ref.interface("volume_configuration"),
+    dependencies = [ref.component("juju"), ref.component("snapd")],
+    interfaces = [ref.interface("snap_settings")],
+    obligations = [ref.invariant("cache_limit")]
+) {
     parent = ref.component("operators")
     title = "Volume operator"
     statement = "The volume operator translates service settings into configuration for the volume worker."
-    dependencies = [ref.component("juju"), ref.component("snapd")]
-    interfaces = [ref.interface("snap_settings")]
-    obligations = [ref.invariant("cache_limit")]
 }
 
-ext.Operator("hypervisor_operator", ref.component("hypervisor"), ref.interface("hypervisor_configuration")) {
+ext.Operator(
+    "hypervisor_operator",
+    ref.component("hypervisor"),
+    ref.interface("hypervisor_configuration"),
+    dependencies = [ref.component("juju"), ref.component("snapd")],
+    interfaces = [ref.interface("snap_settings")],
+    obligations = [ref.invariant("network_mapping")]
+) {
     parent = ref.component("operators")
     title = "Hypervisor operator"
     statement = "The hypervisor operator supplies compute and networking configuration to the host workload."
-    dependencies = [ref.component("juju"), ref.component("snapd")]
-    interfaces = [ref.interface("snap_settings")]
-    obligations = [ref.invariant("network_mapping")]
 }
 
 ael.Invariant("confirm_effective_settings") {

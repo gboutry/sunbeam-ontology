@@ -126,42 +126,52 @@ ael.Operation(_nodes, "restore") {
 
 _disruption = [ref.invariant("placement_exclusion"), ref.invariant("disruption_capacity")]
 
-ext.Change("join") {
+ext.Change(
+    "join",
+    actions = [_nodes.operation("register")],
+    obligations = [ref.invariant("usable_capacity")]
+) {
     satisfies = [ref.requirement("cloud_expansion")]
     title = "Join a node"
     statement = "Admit the invited machine to the intended cloud exactly once, including after a lost registration reply."
-    actions = [_nodes.operation("register")]
-    obligations = [ref.invariant("usable_capacity")]
 }
 
-ext.Change("enter_maintenance") {
+ext.Change(
+    "enter_maintenance",
+    actions = [_nodes.operation("enter")],
+    obligations = _disruption
+) {
     satisfies = [ref.requirement("maintenance"), ref.requirement("high_availability")]
     title = "Enter maintenance"
     statement = "Make the member safe to service and retain its disruption allowance during maintenance."
-    actions = [_nodes.operation("enter")]
-    obligations = _disruption
 }
 
-ext.Change("cancel_maintenance") {
+ext.Change(
+    "cancel_maintenance",
+    actions = [_nodes.operation("cancel")],
+    obligations = [ref.invariant("usable_capacity")]
+) {
     satisfies = [ref.requirement("maintenance")]
     title = "Cancel incomplete maintenance"
     statement = "Settle any effects from entry and account for remaining restrictions before reporting recovery."
-    actions = [_nodes.operation("cancel")]
-    obligations = [ref.invariant("usable_capacity")]
 }
 
-ext.Change("leave_maintenance") {
+ext.Change(
+    "leave_maintenance",
+    actions = [_nodes.operation("restore")],
+    obligations = [ref.invariant("usable_capacity")]
+) {
     satisfies = [ref.requirement("maintenance")]
     title = "Leave maintenance"
     statement = "Return the original member to service without undoing another owner's exclusion."
-    actions = [_nodes.operation("restore")]
-    obligations = [ref.invariant("usable_capacity")]
 }
 
-ext.Change("remove") {
+ext.Change(
+    "remove",
+    actions = [_nodes.operation("isolate"), _nodes.operation("retire")],
+    obligations = _disruption
+) {
     satisfies = [ref.requirement("cloud_expansion"), ref.requirement("high_availability")]
     title = "Remove a node"
     statement = "Withdraw a member without abandoning its workloads or storage obligations."
-    actions = [_nodes.operation("isolate"), _nodes.operation("retire")]
-    obligations = _disruption
 }
