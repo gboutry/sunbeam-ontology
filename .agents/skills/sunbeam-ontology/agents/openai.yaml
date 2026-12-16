@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sunbeam Ontology"
+  short_description: "Audit and model Sunbeam operator contracts in AEL"
+  default_prompt: "Use $sunbeam-ontology to review a Sunbeam workflow against the global AEL spec and identify evidence gaps."
