@@ -29,13 +29,18 @@ class Ontology(unittest.TestCase):
             if entity.get("subtype") != "responsibility":
                 continue
             with self.subTest(decision=name):
-                rule = entity["extra"]
-                domain = self.entities[key(rule["domain"])]
+                self.assertFalse({"domain", "owner", "guarantee"} & entity.get("extra", {}).keys())
+                rule = entity["body"]["Decision"]
+                motivations = {ref["kind"]: ref for ref in rule["motivated_by"]}
+                self.assertCountEqual([ref["kind"] for ref in rule["motivated_by"]],
+                                      ["constraint", "invariant"])
+                domain = self.entities[key(motivations["constraint"])]
                 self.assertEqual(domain["subtype"], "domain")
-                component = self.entities[key(rule["owner"])]
+                owner_ref, = rule["governs"]
+                component = self.entities[key(owner_ref)]
                 self.assertIn(component["subtype"], {"orchestrator", "operator", "payload"})
                 owner = component["body"]["Component"]
-                self.assertIn(rule["guarantee"], owner["preserves"])
+                self.assertIn(motivations["invariant"], owner["preserves"])
 
     def test_scenario_paths(self):
         product = self.entities["component.sunbeam"]["body"]["Component"]
@@ -56,8 +61,10 @@ class Ontology(unittest.TestCase):
                         flow = self.entities[key(ref)]["body"]["Flow"]
                         self.assertIn(entity["key"], flow["satisfies"])
                         for decision in case["involves"]:
-                            rule = self.entities[key(decision)]["extra"]
-                            self.assertIn(rule["guarantee"], flow["preserves"])
+                            rule = self.entities[key(decision)]["body"]["Decision"]
+                            guarantee, = (ref for ref in rule["motivated_by"]
+                                          if ref["kind"] == "invariant")
+                            self.assertIn(guarantee, flow["preserves"])
         self.assertEqual(set(paths), {"maintenance", "remove", "return", "join", "cache_change", "validate_boot"})
         self.assertEqual(paths["return"], {"cancel_maintenance", "leave_maintenance"})
         self.assertEqual(paths["validate_boot"], set())
@@ -192,10 +199,14 @@ class Ontology(unittest.TestCase):
 
     def test_invalid_examples(self):
         for file, before, after in (
-            ("responsibilities", 'domain = ref.constraint("availability")',
-             'domain = [ref.constraint("availability"), ref.constraint("context")]'),
-            ("responsibilities", 'owner = ref.component("orchestration")',
-             'owner = [ref.component("orchestration"), ref.component("volume_operator")]'),
+            ("responsibilities", 'motivated_by = [ref.constraint("availability"),',
+             'motivated_by = [ref.constraint("availability"), ref.constraint("context"),'),
+            ("responsibilities", 'ref.invariant("disruption_capacity")',
+             'ref.constraint("context")'),
+            ("responsibilities", 'governs = [ref.component("orchestration")]',
+             'governs = [ref.component("orchestration"), ref.component("volume_operator")]'),
+            ("responsibilities", 'governs = [ref.component("orchestration")]',
+             'governs = [ref.constraint("context")]'),
             ("topology_examples", "managed_by = _primary_controller", "managed_by = _secondary_controller"),
             ("topology_examples", "placed_on = _region_one_member", "placed_on = _region_two_member"),
             ("topology_examples", "proposed_member = _member_c", "proposed_member = _region_two_member"),

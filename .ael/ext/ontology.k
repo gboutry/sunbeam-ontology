@@ -15,11 +15,9 @@ schema Responsibility[slug: str](ael.Decision):
     """One owner settles the question within a single domain."""
     id = slug
     subtype = "responsibility"
-    domain: ael.ConstraintRef
-    owner: ael.ComponentRef
-    guarantee: ael.InvariantRef
-    governs = [owner]
-    motivated_by = [domain, guarantee]
+    check:
+        len(governs) == 1 and governs[0].kind == "component", "Identify one responsible component"
+        sorted([r.kind for r in motivated_by]) == ["constraint", "invariant"], "Identify one domain and one guarantee"
 
 schema Scenario[slug: str]:
     """An example groups decisions and alternative workflows for an outcome."""
