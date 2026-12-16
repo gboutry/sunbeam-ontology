@@ -218,3 +218,13 @@ _storage_result = ext.StateSample("storage_result") {
     observed_at = "2026-01-01T12:03:00+00:00"
     source = "Example regional validation"
 }
+
+_backend_probe = ext.WorkloadObservation("backend_probe") {
+    label = "Failed backend check"
+    observes = ref.component("volume_worker")
+    criterion = ref.invariant("volume_ready")
+    target = "example-cloud/host-1/backend-A"
+    observed_at = "2026-01-01T10:00:00Z"
+    source = "Synthetic backend probe"
+    finding = "Backend connection timed out."
+}

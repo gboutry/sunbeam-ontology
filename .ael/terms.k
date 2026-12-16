@@ -251,6 +251,7 @@ ext.Term("term_workload") {
 
 ext.Term("term_workload_observation") {
     title = "Workload observation"
+    examples = [_backend_probe]
     related = [ref.constraint("term_workload")]
     statement = "A result recorded for one workload instance at a point in time. A failed check is also an observation."
 }

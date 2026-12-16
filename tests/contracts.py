@@ -6,10 +6,10 @@ import subprocess
 from pathlib import Path
 
 
-def load_model():
+def load_model(root=Path(__file__).resolve().parents[1]):
     output = subprocess.check_output(
         ["ael", "--no-daemon", "inspect", "--all", "--json"],
-        cwd=Path(__file__).resolve().parents[1],
+        cwd=root,
     )
     return {
         key(item["entity"]["key"]): item

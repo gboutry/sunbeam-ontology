@@ -39,6 +39,8 @@ schema Deployment[slug: str](Record):
     in_region: Region
     uses_controller: JujuController
     uses_shared_services_from?: Deployment
+    check:
+        not uses_shared_services_from or uses_shared_services_from.in_region.in_cloud.id == in_region.in_cloud.id
 
 schema FailureDomain[slug: str](Record):
     id = slug
@@ -67,6 +69,7 @@ schema ApplicationModel[slug: str](Record):
     in_deployment: Deployment
     check:
         len(model_name.strip()) > 0
+        managed_by.id == in_deployment.uses_controller.id
 
 schema MachineReference[slug: str](Record):
     id = slug
@@ -86,18 +89,23 @@ schema Unit[slug: str](Record):
     unit_of: Application
     placed_on?: Membership
     runs?: [ael.ComponentRef]
+    check:
+        not placed_on or placed_on.in_deployment.id == unit_of.in_model.in_deployment.id
 
 schema CapacityReview[slug: str](Record):
     id = slug
     assesses: Scenario
     protects: Application
     minimum_survivors: int
-    verified_unit?: [Unit]
-    lost_member?: [Membership]
-    committed_member?: [Membership]
+    verified_unit: [Unit] = []
+    lost_member: [Membership] = []
+    committed_member: [Membership] = []
     proposed_member: Membership
     check:
         minimum_survivors >= 1
+        proposed_member.in_deployment.id == protects.in_model.in_deployment.id
+        all member in lost_member {member.in_deployment.id == protects.in_model.in_deployment.id}
+        all member in committed_member {member.in_deployment.id == protects.in_model.in_deployment.id}
         all unit in verified_unit {unit.unit_of.id == protects.id}
 
 schema Expectation[slug: str](Record):
@@ -119,11 +127,11 @@ schema Assessment[slug: str](Record):
     assesses: Scenario
     accepted_revision: IntentRevision
     proposed_revision?: [IntentRevision]
-    since?: str
+    since: str
     as_of: str
     check:
         timestamp(as_of)
-        not since or timestamp(since)
+        timestamp(since)
 
 schema StateSample[slug: str](Record):
     id = slug
