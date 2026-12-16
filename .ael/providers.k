@@ -3,14 +3,12 @@ import ael.ref
 import ext
 
 ext.ExternalSystem("juju") {
-    iri = "https://example.org/sunbeam#juju"
     title = "Juju"
     statement = "Juju manages applications, units and machines within models."
     implements = [ref.interface("application_model")]
 }
 
 ext.ProviderInterface("application_model") {
-    iri = "https://example.org/sunbeam#applicationModel"
     title = "Application model"
     statement = "Sunbeam submits application configuration and placement and reads the units and machines in the selected model."
     premise = ref.assumption("model_identity")
@@ -23,7 +21,6 @@ ael.Assumption("model_identity") {
 }
 
 ext.ExternalSystem("terraform") {
-    iri = "https://example.org/sunbeam#terraform"
     title = "Terraform"
     statement = "Terraform applies a declared resource configuration through providers."
     implements = [ref.interface("deployment_apply")]
@@ -32,7 +29,6 @@ ext.ExternalSystem("terraform") {
 }
 
 ext.ProviderInterface("deployment_apply") {
-    iri = "https://example.org/sunbeam#deploymentApply"
     title = "Deployment changes"
     statement = "Sunbeam submits the intended resource changes and reads the result and outputs for that deployment."
     premise = ref.assumption("apply_scope")
@@ -45,14 +41,12 @@ ael.Assumption("apply_scope") {
 }
 
 ext.ExternalSystem("maas") {
-    iri = "https://example.org/sunbeam#maas"
     title = "MAAS"
     statement = "MAAS manages machine allocations for deployments using that provider."
     implements = [ref.interface("machine_allocation")]
 }
 
 ext.ProviderInterface("machine_allocation") {
-    iri = "https://example.org/sunbeam#machineAllocation"
     title = "Machine allocation"
     statement = "For managed infrastructure, Sunbeam requests, inspects and releases machine allocations within the selected provider."
     premise = ref.assumption("allocation_identity")
@@ -65,14 +59,12 @@ ael.Assumption("allocation_identity") {
 }
 
 ext.ExternalSystem("kubernetes") {
-    iri = "https://example.org/sunbeam#kubernetes"
     title = "Kubernetes"
     statement = "Kubernetes schedules pods and reports node and workload placement within a cluster."
     implements = [ref.interface("node_scheduling")]
 }
 
 ext.ProviderInterface("node_scheduling") {
-    iri = "https://example.org/sunbeam#nodeScheduling"
     title = "Node scheduling"
     statement = "Sunbeam requests a scheduling restriction and checks the target node and remaining pods separately."
     premise = ref.assumption("node_observation")
@@ -85,14 +77,12 @@ ael.Assumption("node_observation") {
 }
 
 ext.ExternalSystem("openstack") {
-    iri = "https://example.org/sunbeam#openStack"
     title = "OpenStack APIs"
     statement = "OpenStack services expose cloud operations and resource observations to Sunbeam."
     implements = [ref.interface("compute_placement")]
 }
 
 ext.ProviderInterface("compute_placement") {
-    iri = "https://example.org/sunbeam#computePlacement"
     title = "Compute host placement"
     statement = "Sunbeam requests a compute scheduling change and checks the service state and instance placement reported by Nova."
     premise = ref.assumption("compute_host_identity")

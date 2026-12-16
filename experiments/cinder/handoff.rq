@@ -1,9 +1,0 @@
-PREFIX sb: <https://example.org/sunbeam#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT DISTINCT ?operator ?payload ?rule ?service ?worker ?interface WHERE {
-  ?operator sb:configuresThrough ?port ; sb:decides/sb:guarantee ?rule .
-  ?payload sb:exposes ?port ; sb:packages ?workload ; sb:decides/sb:guarantee ?rule .
-  ?workload sb:accepts ?port ; rdfs:label ?worker .
-  ?port rdfs:label ?interface .
-  ?provider sb:realisedBy ?workload ; rdfs:label ?service .
-}

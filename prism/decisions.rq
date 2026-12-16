@@ -1,8 +1,0 @@
-PREFIX sb: <https://example.org/sunbeam#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT ?scenario ?domain ?question ?owner ?guarantee WHERE {
-  ?example a sb:Scenario ; rdfs:label ?scenario ; sb:involves ?decision .
-  ?decision rdfs:label ?question ; sb:inDomain/rdfs:label ?domain ; sb:guarantee ?guarantee .
-  ?component sb:decides ?decision ; rdfs:label ?owner .
-}
-ORDER BY ?scenario ?domain ?owner

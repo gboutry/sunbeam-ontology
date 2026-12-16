@@ -1,7 +1,0 @@
-PREFIX sb: <https://example.org/sunbeam#>
-SELECT DISTINCT ?consumer ?option WHERE {
-  VALUES ?retiring { sb:blockStorage }
-  { ?consumer a sb:Capability ; sb:dependsOn+ ?retiring }
-  UNION
-  { ?option sb:optionFor ?consumer ; sb:dependsOn+ ?retiring }
-}

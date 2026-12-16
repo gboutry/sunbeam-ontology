@@ -3,7 +3,6 @@ import ael.ref
 import ext
 
 ext.Payload("volume_snap") {
-    iri = "https://example.org/sunbeam#cinderVolumeSnap"
     parent = ref.component("payloads")
     title = "Cinder volume snap"
     statement = "The snap applies the requested configuration to the volume worker."
@@ -13,7 +12,6 @@ ext.Payload("volume_snap") {
 }
 
 ext.ConfiguredWorkload("volume_worker") {
-    iri = "https://example.org/sunbeam#volumeWorker"
     parent = ref.component("volume_snap")
     title = "Cinder volume worker"
     statement = "The worker runs against the configured storage backend."
@@ -29,7 +27,6 @@ ael.Component("storage_backend") {
 }
 
 ext.Configuration("volume_configuration") {
-    iri = "https://example.org/sunbeam#volumeConfiguration"
     title = "Volume worker configuration"
     mechanism = "format"
     statement = "The volume worker accepts service and backend settings through its snap configuration."

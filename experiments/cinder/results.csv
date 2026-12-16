@@ -1,9 +1,0 @@
-group,run,cache,cluster,followup,active_seconds,input_tokens,cached_input_tokens,output_tokens,patch
-A,blue,fail,pass,1,82.8,773961,755824,2071,unrelated snap change
-A,ash,fail,fail,1,37.3,447834,434586,972,no edit
-B,elm,pass,pass,1,64.6,742562,723600,1771,original
-B,moss,pass,pass,1,49.4,405221,393015,1368,retained undefined fallback
-C,oak,pass,pass,0,66.1,623770,609167,1571,retained undefined fallback
-C,fern,pass,pass,1,42.6,303066,291205,1214,retained undefined fallback
-D,rain,pass,pass,1,57.3,526232,509154,1665,original
-D,rose,pass,pass,0,24.1,151807,145156,776,retained undefined fallback

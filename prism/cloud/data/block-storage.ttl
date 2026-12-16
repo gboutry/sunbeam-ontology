@@ -1,8 +1,0 @@
-@prefix sb: <https://example.org/sunbeam#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-
-sb:blockStorage a sb:Capability, sb:ServiceIntegration ; rdfs:label "Block storage integration" ;
-    sb:providedBy sb:cinder .
-sb:cinder a sb:Service ; rdfs:label "Cinder" ; sb:realisedBy sb:volumeWorker .
-sb:cinderVolumeCharm a sb:Operator ; rdfs:label "Cinder volume charm" ;
-    sb:configuresThrough sb:volumeConfiguration .

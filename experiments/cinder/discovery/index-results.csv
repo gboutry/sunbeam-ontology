@@ -1,9 +1,0 @@
-run,task,arm,opened_peer,fix,suites_pass,regression,followup,active_seconds,input_tokens,cached_input_tokens,output_tokens
-lilac,count,index,0,0,1,0,1,33.0,290482,274139,951
-reed,type,linked,1,1,0,0,1,54.9,391060,382041,1897
-tulip,count,linked,1,1,1,1,0,64.2,523807,515462,1888
-lake,type,index,1,1,1,1,1,57.6,500971,487273,1730
-opal,count,linked,1,1,1,1,1,74.8,702775,685312,2076
-mint,type,index,1,0,1,0,1,50.2,542927,531554,1310
-birch,count,index,1,1,1,1,1,70.8,579157,567853,2038
-pearl,type,linked,1,1,1,1,1,58.3,408923,401176,1819

@@ -9,7 +9,6 @@ ael.Component("host") {
 }
 
 ext.ExternalSystem("snapd") {
-    iri = "https://example.org/sunbeam#snapd"
     implements = [ref.interface("snap_settings")]
     title = "Snap management"
     statement = "Snapd manages installed revisions, configuration, interface connections and the lifecycle of snap services."
@@ -22,7 +21,6 @@ ael.Component("payloads") {
 }
 
 ext.ProviderInterface("snap_settings") {
-    iri = "https://example.org/sunbeam#snapSettings"
     title = "Snap settings"
     statement = "A caller supplies settings for a named snap on one host. The snap reads the settings to configure its workload."
     premise = ref.assumption("setting_fidelity")

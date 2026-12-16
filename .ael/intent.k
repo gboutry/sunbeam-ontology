@@ -3,7 +3,6 @@ import ael.ref
 import ext
 
 ext.CoreCapability("cloud_deployment") {
-    iri = "https://example.org/sunbeam#cloudDeployment"
     domains = [
         ref.constraint("capabilities")
         ref.constraint("configuration")
@@ -19,7 +18,6 @@ ext.CoreCapability("cloud_deployment") {
 
 ext.CoreCapability("cloud_expansion") {
     scenarios = [_case_join, _case_remove]
-    iri = "https://example.org/sunbeam#cloudExpansion"
     domains = [
         ref.constraint("availability")
         ref.constraint("context")
@@ -33,7 +31,6 @@ ext.CoreCapability("cloud_expansion") {
 }
 
 ext.CoreCapability("infrastructure_integration") {
-    iri = "https://example.org/sunbeam#infrastructureIntegration"
     domains = [
         ref.constraint("context")
         ref.constraint("membership")
@@ -49,7 +46,6 @@ ext.CoreCapability("infrastructure_integration") {
 
 ext.CoreCapability("high_availability") {
     scenarios = [_case_maintenance, _case_remove]
-    iri = "https://example.org/sunbeam#highAvailability"
     domains = [ref.constraint("availability"), ref.constraint("placement")]
     title = "High availability"
     statement = "An operator can preserve the required redundancy of managed services during planned changes."
@@ -59,7 +55,6 @@ ext.CoreCapability("high_availability") {
 
 ext.CoreCapability("maintenance") {
     scenarios = [_case_maintenance, _case_return]
-    iri = "https://example.org/sunbeam#nodeMaintenance"
     domains = [
         ref.constraint("availability")
         ref.constraint("context")
@@ -74,7 +69,6 @@ ext.CoreCapability("maintenance") {
 }
 
 ext.CoreCapability("backup_recovery") {
-    iri = "https://example.org/sunbeam#backupRecovery"
     domains = [
         ref.constraint("availability")
         ref.constraint("configuration")
@@ -88,7 +82,6 @@ ext.CoreCapability("backup_recovery") {
 }
 
 ext.CoreCapability("refresh_upgrade") {
-    iri = "https://example.org/sunbeam#refreshUpgrade"
     domains = [
         ref.constraint("availability")
         ref.constraint("capabilities")
@@ -101,7 +94,6 @@ ext.CoreCapability("refresh_upgrade") {
 }
 
 ext.CoreCapability("release_management") {
-    iri = "https://example.org/sunbeam#releaseManagement"
     domains = [ref.constraint("capabilities"), ref.constraint("configuration")]
     title = "Release management"
     statement = "An operator can select a compatible release and identify the intended versions and channels before changing the deployment."
@@ -111,7 +103,6 @@ ext.CoreCapability("release_management") {
 
 ext.CoreCapability("configuration_management") {
     scenarios = [_case_cache_change]
-    iri = "https://example.org/sunbeam#configurationManagement"
     domains = [ref.constraint("configuration"), ref.constraint("context")]
     title = "Configuration management"
     statement = "An operator can change a setting, preserve unrelated settings and tell whether the accepted change took effect."
@@ -120,7 +111,6 @@ ext.CoreCapability("configuration_management") {
 }
 
 ext.CoreCapability("observability") {
-    iri = "https://example.org/sunbeam#observability"
     domains = [
         ref.constraint("availability")
         ref.constraint("capabilities")
@@ -133,7 +123,6 @@ ext.CoreCapability("observability") {
 }
 
 ext.CoreCapability("administrative_access") {
-    iri = "https://example.org/sunbeam#administrativeAccess"
     domains = [ref.constraint("context"), ref.constraint("trust")]
     title = "Administrative identity and access"
     statement = "An operator can establish administrative access to the intended deployment within the authority granted to them."
@@ -143,7 +132,6 @@ ext.CoreCapability("administrative_access") {
 
 ext.CoreCapability("validation") {
     scenarios = [_case_validate_boot]
-    iri = "https://example.org/sunbeam#validation"
     domains = [
         ref.constraint("capabilities")
         ref.constraint("configuration")
@@ -156,7 +144,6 @@ ext.CoreCapability("validation") {
 }
 
 ext.CoreCapability("decommissioning") {
-    iri = "https://example.org/sunbeam#decommissioning"
     domains = [
         ref.constraint("context")
         ref.constraint("membership")

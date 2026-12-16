@@ -34,7 +34,6 @@ ext.Readiness("capability_available", ref.component("sunbeam")) {
 }
 
 ext.Capability("block_storage") {
-    iri = "https://example.org/sunbeam#blockStorage"
     depends_on = [ref.requirement("identity")]
     title = "Block storage integration"
     statement = "When block storage is requested, Sunbeam connects Cinder to the selected storage backend."
@@ -42,7 +41,6 @@ ext.Capability("block_storage") {
 }
 
 ext.Capability("compute") {
-    iri = "https://example.org/sunbeam#compute"
     depends_on = [ref.requirement("identity")]
     title = "Compute integration"
     statement = "Sunbeam integrates hosts assigned the compute role with Nova."
@@ -56,7 +54,6 @@ ael.Component("services") {
 }
 
 ext.Service("block_storage_service") {
-    iri = "https://example.org/sunbeam#cinder"
     parent = ref.component("services")
     title = "Block storage service"
     statement = "Sunbeam deploys Cinder as the provider of block storage."
@@ -65,7 +62,6 @@ ext.Service("block_storage_service") {
 }
 
 ext.Service("compute_service") {
-    iri = "https://example.org/sunbeam#nova"
     parent = ref.component("services")
     title = "Compute service"
     statement = "Sunbeam deploys Nova as the provider of compute."

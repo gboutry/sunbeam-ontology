@@ -3,7 +3,6 @@ import ael.ref
 import ext
 
 ext.Orchestrator("orchestration") {
-    iri = "https://example.org/sunbeam#sunbeam"
     title = "Cloud orchestration"
     statement = "Cloud orchestration translates operator intent into a deployment and coordinates changes across services."
     description = "snap-openstack owns cloud-level decisions such as membership and placement. A node may hold several roles. Role assignment describes its responsibilities. Placement and observed readiness must be established separately."
@@ -58,7 +57,6 @@ ext.Readiness("unit_ready", ref.component("operators")) {
 }
 
 ext.Operator("volume_operator", ref.component("volume_worker"), ref.interface("volume_configuration")) {
-    iri = "https://example.org/sunbeam#cinderVolumeCharm"
     parent = ref.component("operators")
     title = "Volume operator"
     statement = "The volume operator translates service settings into configuration for the volume worker."

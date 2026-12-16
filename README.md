@@ -245,7 +245,11 @@ The charm owns translation to the snap setting. The snap owns applying the value
 
 ## Use the model
 
-The [Cinder retrieval experiment](experiments/cinder/README.md) compares source, documentation, local AEL and cross-project context on the same two seeded regressions.
+Run the [model tests](tests/test_ontology.py) alongside the AEL checks.
+KCL validates the structure and scope of each record. The [assessments](tests/assessments.py)
+compare evidence across records, resolve transitive dependencies and count survivors
+after a shared failure. A passing schema check alone cannot establish that an option
+is available or that a disruption is safe.
 
 From this directory with AEL 0.2.0, run:
 
@@ -272,7 +276,7 @@ ael --no-daemon --root "$view" check --strict --depth
 ael --no-daemon --root "$view" inspect component.volume_worker
 ```
 
-For the hypervisor, substitute `hypervisor.k` and `component.hypervisor`. Both views must resolve without the product or control declarations. Referencing an orchestration-only component in an isolated payload must fail. This manual check illustrates the boundary. The combined product check alone cannot enforce it.
+For the hypervisor, substitute `hypervisor.k` and `component.hypervisor`. Both views must resolve without the product or control declarations. Referencing an orchestration-only component in an isolated payload must fail. The isolation tests also exercise this boundary. The combined product check alone cannot enforce it.
 
 ## Decisions for maintainers
 
