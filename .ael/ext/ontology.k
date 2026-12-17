@@ -44,3 +44,12 @@ schema Term[slug: str](ael.Constraint):
     scope = [ref.component("sunbeam")]
     related?: [ael.ConstraintRef]
     examples?: [Record]
+
+schema ProductGoal[slug: str](ael.Decision):
+    """An agreed design direction. Acceptance describes a target, without asserting delivery."""
+    id = slug
+    subtype = "product_goal"
+    group: "outcome" | "management_contract" | "scope"
+    acceptance: str
+    check:
+        len(acceptance.strip()) > 0, "Give an observable test of the target"

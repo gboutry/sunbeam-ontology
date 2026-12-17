@@ -1,6 +1,6 @@
 # Sunbeam ontology
 
-This draft describes what operators can do with Sunbeam and the evidence they need to assess the result. Cinder and Nova define the behaviour of their APIs. Sunbeam owns deployment, configuration and integration with the selected resources.
+This draft describes Sunbeam’s operator contracts, product goals and the evidence needed to assess delivery. Cinder and Nova define the behaviour of their APIs. Sunbeam owns deployment, configuration and integration with the selected resources.
 
 ## Explore the ontology
 
@@ -26,6 +26,32 @@ normal return use different flows but share the same return scenario.
 The [record types](.ael/ext/records.k) distinguish a membership from a machine
 and an accepted revision from an observation. See the [examples](.ael/topology_examples.k)
 for two models that both number a machine `0`.
+
+## Product goals and release commitments
+
+The [development goals](.ael/goals.k) record 19 operator outcomes, four shared
+management contracts and four scope decisions. Each `product_goal` is an AEL
+decision with a rationale and an observable acceptance case. Its `motivated_by`
+links identify existing requirements and decision boundaries. Its `governs`
+links identify the components, operations, states or flows the choice shapes.
+
+```sh
+ael inspect requirement.maintenance
+ael inspect decision.maintenance
+```
+
+The requirement covers interruption and safe return. The goal adds automatic
+sequencing and provider delegation. A working manual procedure can satisfy
+the first while leaving the second open. A goal alone supplies no evidence
+of implementation.
+
+Keep long-term goals on main. For a release, use its matching ontology revision
+and carry only applicable commitments into requirements and constraints.
+Record known implementation shortfalls explicitly and distinguish them from
+missing verification. Assess each commitment against evidence from the matching
+component revisions. The global model owns public responsibilities. Snap
+OpenStack owns execution details and each charm owns its local reconciliation
+and status reporting.
 
 ## Core capabilities
 

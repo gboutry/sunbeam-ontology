@@ -42,6 +42,41 @@ class Ontology(unittest.TestCase):
                 owner = component["body"]["Component"]
                 self.assertIn(motivations["invariant"], owner["preserves"])
 
+    def test_product_goals(self):
+        goals = {entity["key"]["id"]: entity for entity in self.entities.values()
+                 if entity.get("subtype") == "product_goal"}
+        groups = {
+            "outcome": {
+                "cloud_deployment", "cloud_expansion", "infrastructure_integration",
+                "decommissioning", "high_availability", "maintenance", "backup_recovery",
+                "management_plane_lifecycle", "refresh_upgrade", "release_management",
+                "configuration_management", "feature_lifecycle", "observability",
+                "validation", "performance_capacity", "diagnostics", "resource_efficiency",
+                "administrative_access", "security_compliance",
+            },
+            "management_contract": {
+                "programmatic_management", "planning_approval", "operation_coordination",
+                "audit_history",
+            },
+            "scope": {
+                "cloud_boundary", "deployment_origin", "capability_provenance",
+                "restricted_connectivity",
+            },
+        }
+        self.assertEqual(set(goals), set.union(*groups.values()))
+        for group, names in groups.items():
+            for name in names:
+                with self.subTest(goal=name):
+                    goal = goals[name]
+                    self.assertEqual(goal["extra"]["group"], group)
+                    self.assertTrue(goal["extra"]["acceptance"].strip())
+                    decision = goal["body"]["Decision"]
+                    targets = {key(ref) for ref in decision["governs"]}
+                    self.assertTrue({"component.orchestration", "component.sunbeam"} & targets)
+                    if f"requirement.{name}" in self.entities:
+                        self.assertIn(self.entities[f"requirement.{name}"]["key"],
+                                      decision["motivated_by"])
+
     def test_scenario_paths(self):
         product = self.entities["component.sunbeam"]["body"]["Component"]
         self.assertEqual(len(product["satisfies"]), 13)
