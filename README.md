@@ -29,7 +29,7 @@ for two models that both number a machine `0`.
 
 ## Product goals and release commitments
 
-The [development goals](.ael/goals.k) record 19 operator outcomes, four shared
+The [development goals](.ael/goals.k) record 19 operator outcomes, five shared
 management contracts and four scope decisions. Each `product_goal` is an AEL
 decision with a rationale and an observable acceptance case. Its `motivated_by`
 links identify existing requirements and decision boundaries. Its `governs`
@@ -38,6 +38,7 @@ links identify the components, operations, states or flows the choice shapes.
 ```sh
 ael inspect requirement.maintenance
 ael inspect decision.maintenance
+ael inspect decision.predictable_change_execution
 ```
 
 The requirement covers interruption and safe return. The goal adds automatic

@@ -224,7 +224,18 @@ ext.ProductGoal("planning_approval") {
     governs = [_orchestrator, _orchestrator.operation("admit"), _orchestrator.state("intent")]
     statement = "Offer informational previews and executable plans. Allow export, review and approval independently of application. Revalidate every executable plan immediately before applying it."
     rationale = "Authority, compatibility and available resources can change after approval."
-    acceptance = "Lose a required placement after approval. Refuse the obsolete plan before effects and require fresh approval for a changed plan."
+    acceptance = "Lose a required placement after approval. Refuse the obsolete plan before effects and require fresh approval if the new placement falls outside the approved alternatives."
+}
+
+ext.ProductGoal("predictable_change_execution") {
+    title = "Goal — Make lifecycle changes predictable"
+    group = "management_contract"
+    motivated_by = [ref.requirement("refresh_upgrade"), ref.constraint("availability"), ref.invariant("disruption_capacity")]
+    governs = [_orchestrator, _orchestrator.operation("admit"), _orchestrator.operation("apply"), _orchestrator.operation("reconcile")]
+    statement = "Show the same execution plan through the API, CLI, Terraform and UI before any lifecycle change. Minimise disruption by default. Allow operators to prioritise duration, workload migrations or resource consumption within safety, availability and compatibility constraints."
+    description = "Show ordered steps, dependencies, affected services and workloads, revision changes and expected disruption. Identify prerequisites, validation gates, uncertainties, irreversible steps and recovery options. State which adaptations approval covers. Revalidate before adapting. For a material deviation, pause before the affected step, show the revised plan and its impact, and require renewed approval."
+    rationale = "Several sequences can reach the same desired state with different service interruptions. Operators need to know which effects they authorise even when execution adapts."
+    acceptance = "Given two supported upgrade plans with equivalent outcomes, prefer one service interruption over two by default. Reorder independent steps within approved alternatives without another prompt. If a second interruption becomes necessary outside the approved plan, show the difference and wait for renewed approval before proceeding."
 }
 
 ext.ProductGoal("operation_coordination") {

@@ -56,7 +56,7 @@ class Ontology(unittest.TestCase):
             },
             "management_contract": {
                 "programmatic_management", "planning_approval", "operation_coordination",
-                "audit_history",
+                "audit_history", "predictable_change_execution",
             },
             "scope": {
                 "cloud_boundary", "deployment_origin", "capability_provenance",
