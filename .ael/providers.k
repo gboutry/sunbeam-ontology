@@ -20,24 +20,10 @@ ael.Assumption("model_identity") {
     if_broken = "The same model name and machine number can occur on different controllers. Stop until the binding is established."
 }
 
-ext.ExternalSystem("terraform") {
-    title = "Terraform"
-    statement = "Terraform applies a declared resource configuration through providers."
-    implements = [ref.interface("deployment_apply")]
-    uses = [ref.component("juju")]
-    consumes = [ref.interface("application_model")]
-}
-
-ext.ProviderInterface("deployment_apply") {
-    title = "Deployment changes"
-    statement = "Sunbeam submits the intended resource changes and reads the result and outputs for that deployment."
-    premise = ref.assumption("apply_scope")
-}
-
 ael.Assumption("apply_scope") {
     title = "Apply result scope"
-    statement = "Terraform results and outputs refer to the selected deployment and the change being reconciled."
-    if_broken = "Stale outputs could describe an earlier deployment. Reconcile resource state before continuing. A successful apply alone cannot establish readiness."
+    statement = "Operation results and observations refer to the selected deployment and the change being reconciled."
+    if_broken = "Stale observations could describe an earlier deployment. Reconcile resource state before continuing. A successful submission alone cannot establish readiness."
 }
 
 ext.ExternalSystem("maas") {

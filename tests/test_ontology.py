@@ -199,13 +199,17 @@ class Ontology(unittest.TestCase):
             self.assertIn("identity", {dep["id"] for dep in service["depends_on"]})
 
     def test_provider_premises(self):
+        owner = self.entities["component.orchestration"]["body"]["Component"]
+        targets = {edge.get("target", edge)["id"] for edge in owner["uses"]}
+        self.assertIn("juju", targets)
+        self.assertNotIn("terraform", targets)
+        self.assertNotIn("interface.deployment_apply", self.entities)
         expected = {
             "juju": ("application_model", "model_identity"),
             "kubernetes": ("node_scheduling", "node_observation"),
             "maas": ("machine_allocation", "allocation_identity"),
             "openstack": ("compute_placement", "compute_host_identity"),
             "snapd": ("snap_settings", "setting_fidelity"),
-            "terraform": ("deployment_apply", "apply_scope"),
         }
         assumptions = {
             key(ref)

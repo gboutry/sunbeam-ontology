@@ -251,7 +251,7 @@ The [observation schema](.ael/ext/records.k) describes records separately from t
 | Owner | Question it answers | Vocabulary it owns locally |
 |---|---|---|
 | [Sunbeam product](.ael/product.k) | Does the deployed integration match the request? | Capabilities, services, acceptance |
-| [snap-openstack](.ael/control.k) | Did the requested deployment converge? | Membership, roles, placement, manifests, Terraform |
+| [snap-openstack](.ael/control.k) | Did the requested deployment converge? | Membership, roles, placement, manifests, Juju model changes |
 | [sunbeam-charms](.ael/control.k) | Has this unit reconciled its responsibilities? | Juju applications, units, relations, events and status |
 | [cinder-volume](.ael/volume.k) | Can the worker use its configured backend? | Volume settings and storage backend behaviour |
 | [snap-openstack-hypervisor](.ael/hypervisor.k) | Can the compute workload use its host resources? | Compute settings and host networking |

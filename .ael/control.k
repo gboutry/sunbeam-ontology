@@ -4,17 +4,16 @@ import ext
 
 ext.Orchestrator("orchestration") {
     title = "Cloud orchestration"
-    statement = "Cloud orchestration translates operator intent into a deployment and coordinates changes across services."
+    statement = "Cloud orchestration translates operator intent into a deployment and submits application configuration and placement directly to Juju."
     description = "snap-openstack owns cloud-level decisions such as membership and placement. A node may hold several roles. Role assignment describes its responsibilities. Placement and observed readiness must be established separately."
     uses = [
-        ael.Use(ref.component("terraform")) { via = [ref.interface("deployment_apply")] }
         ael.Use(ref.component("maas")) { via = [ref.interface("machine_allocation")] }
         ael.Use(ref.component("kubernetes")) { via = [ref.interface("node_scheduling")] }
         ael.Use(ref.component("openstack")) { via = [ref.interface("compute_placement")] }
         ael.Use(ref.component("juju")) { via = [ref.interface("application_model")] }
     ]
     consumes = [
-        ref.interface("application_model"), ref.interface("deployment_apply"),
+        ref.interface("application_model"),
         ref.interface("machine_allocation"), ref.interface("node_scheduling"),
         ref.interface("compute_placement")
     ]

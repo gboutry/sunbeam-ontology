@@ -12,7 +12,7 @@ ext.ProductGoal("cloud_deployment") {
     group = "outcome"
     motivated_by = [ref.requirement("cloud_deployment"), ref.constraint("configuration")]
     governs = [_product, _orchestrator, ref.component("operators")]
-    statement = "Sunbeam owns desired state and reconciles managed attributes through Terraform, Juju and charms. Juju reconciles the model and charms reconcile their workloads. Out-of-band changes have no persistence guarantee."
+    statement = "Sunbeam owns desired state and submits managed configuration directly to Juju. Juju reconciles the model and charms reconcile their workloads. Out-of-band changes have no persistence guarantee."
     rationale = "An upgrade can bring additional attributes under management without a separate adoption step."
     acceptance = "Change one managed and one unmanaged setting externally. The next applicable apply restores the managed value and leaves the other alone. After an upgrade takes ownership, apply the accepted intent to both."
 }
@@ -232,7 +232,7 @@ ext.ProductGoal("predictable_change_execution") {
     group = "management_contract"
     motivated_by = [ref.requirement("refresh_upgrade"), ref.constraint("availability"), ref.invariant("disruption_capacity")]
     governs = [_orchestrator, _orchestrator.operation("admit"), _orchestrator.operation("apply"), _orchestrator.operation("reconcile")]
-    statement = "Show the same execution plan through the API, CLI, Terraform and UI before any lifecycle change. Minimise disruption by default. Allow operators to prioritise duration, workload migrations or resource consumption within safety, availability and compatibility constraints."
+    statement = "Show the same execution plan through the API, CLI, Terraform provider and UI before any lifecycle change. The Terraform provider consumes the Sunbeam API. Minimise disruption by default. Allow operators to prioritise duration, workload migrations or resource consumption within safety, availability and compatibility constraints."
     description = "Show ordered steps, dependencies, affected services and workloads, revision changes and expected disruption. Identify prerequisites, validation gates, uncertainties, irreversible steps and recovery options. State which adaptations approval covers. Revalidate before adapting. For a material deviation, pause before the affected step, show the revised plan and its impact, and require renewed approval."
     rationale = "Several sequences can reach the same desired state with different service interruptions. Operators need to know which effects they authorise even when execution adapts."
     acceptance = "Given two supported upgrade plans with equivalent outcomes, prefer one service interruption over two by default. Reorder independent steps within approved alternatives without another prompt. If a second interruption becomes necessary outside the approved plan, show the difference and wait for renewed approval before proceeding."
